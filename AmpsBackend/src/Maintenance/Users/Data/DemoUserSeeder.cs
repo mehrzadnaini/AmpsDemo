@@ -8,36 +8,46 @@ namespace Maintenance.Users.Data;
 // so HasData would rewrite these rows in every new migration.
 public static class DemoUserSeeder
 {
-    public const string Password = "demo1234";
+    private const int TechnicianCount = 8;
+    private const int AdminCount = 2;
 
-    private static readonly (string Name, string Email, UserRole Role)[] DemoUsers =
+    private sealed record DemoUser(string Name, string Email, string Password, UserRole Role);
+
+    // Each password is the email's local part (technician1@amps.dev / technician1), so demo logins are easy to remember.
+    private static readonly DemoUser[] DemoUsers =
     [
-        ("Demo Technician", "demo@amps.dev", UserRole.Technician),
-        ("Demo Admin", "admin@amps.dev", UserRole.Admin),
+        .. Numbered("Technician", UserRole.Technician, TechnicianCount),
+        .. Numbered("Admin", UserRole.Admin, AdminCount),
     ];
 
     public static async Task SeedAsync(DbContext context, CancellationToken ct)
     {
         var users = context.Set<User>();
-        if (await users.AnyAsync(ct))
-        {
-            return;
-        }
-
+        var existingEmails = await users.Select(u => u.Email).ToHashSetAsync(ct);
         var hasher = new PasswordHasher<User>();
-        foreach (var (name, email, role) in DemoUsers)
+
+        foreach (var demoUser in DemoUsers.Where(u => !existingEmails.Contains(u.Email)))
         {
             var user = new User
             {
-                Name = name,
-                Email = email,
+                Name = demoUser.Name,
+                Email = demoUser.Email,
                 PasswordHash = string.Empty,
-                Role = role,
+                Role = demoUser.Role,
             };
-            user.PasswordHash = hasher.HashPassword(user, Password);
+            user.PasswordHash = hasher.HashPassword(user, demoUser.Password);
             users.Add(user);
         }
 
         await context.SaveChangesAsync(ct);
     }
+
+    private static IEnumerable<DemoUser> Numbered(string title, UserRole role, int count) =>
+        Enumerable
+            .Range(1, count)
+            .Select(n =>
+            {
+                var login = $"{title.ToLowerInvariant()}{n}";
+                return new DemoUser($"{title} {n}", $"{login}@amps.dev", login, role);
+            });
 }

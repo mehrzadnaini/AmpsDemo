@@ -15,6 +15,7 @@ src/Maintenance/                 the API project
     Services/                    business logic, using AppDbContext directly
     IssuesServiceCollectionExtensions.cs   AddIssuesFeature(): registers the feature's services
   Users/                         same shape; the User entity, its mapping and DemoUserSeeder
+  Devices/                       same shape; Station (code, name, City enum, location, IsActive), later DeviceModel and Device
   Auth/                          JWT sign-in: AuthController (login, me), TokenService, JwtOptions, AddAuthFeature()
   Data/                          shared: AppDbContext (one DbSet per entity), seed data
     Migrations/                  EF Core migrations (generated, don't hand-edit)
@@ -58,6 +59,7 @@ dotnet ef migrations add <Name> --project src/Maintenance --output-dir Data/Migr
 - Validate input; return `ProblemDetails` for errors (400 validation, 404 not found).
 - Use `async` all the way down, and accept a `CancellationToken` in controller actions.
 - Store timestamps in UTC.
+- **Codes are stored uppercase** (`Station.Code`). The unique index compares case-sensitively, so a check constraint (`code = upper(code)`) keeps `osl-0012` and `OSL-0012` from both existing; services uppercase codes before saving.
 - **Database names are snake_case,** set once by `UseSnakeCaseNamingConvention()` (EFCore.NamingConventions) in Program.cs: `User` becomes table `users` with columns `password_hash` and so on, and indexes `ix_users_email`. PostgreSQL folds unquoted names to lowercase, so this keeps hand-written SQL free of quotes. Don't add `[Table]` or `[Column]` attributes, and don't prefix tables with their feature (`users`, not `users_users`). If a name ever has to differ, use `ToTable(...)` in the entity's configuration in its feature's `Data/`.
 - Prefer integration tests with `WebApplicationFactory` for endpoints, and unit tests for service logic.
 - Code that needs the current time takes a `TimeProvider` (registered as `TimeProvider.System`), never `DateTime.UtcNow`, so tests can use `FakeTimeProvider` from the test project.
@@ -68,8 +70,9 @@ dotnet ef migrations add <Name> --project src/Maintenance --output-dir Data/Migr
 - **Endpoints:** `POST /api/v1/auth/login` → `{ accessToken, expiresAt, user }`, and `GET /api/v1/auth/me` → the current user. Login lowercases the email and answers an unknown email and a wrong password with the same 401.
 - **Claims** are named in `AuthClaims` (`sub` = user id, `email`, `role` = the `UserRole` name); `MapInboundClaims = false` keeps them short. Read the user id with `User.FindFirst(AuthClaims.UserId)`.
 - **The signing key is built only by `JwtOptions.CreateSigningKey()`**, for both signing and validation, so the two can't drift apart. `Jwt:Issuer`, `Jwt:Audience` and `Jwt:AccessTokenMinutes` are in `appsettings.json`; `Jwt:SigningKey` (32+ characters) goes in user secrets: `dotnet user-secrets set "Jwt:SigningKey" "$(openssl rand -base64 32)" --project src/Maintenance`. The options are validated at startup, so a missing key stops the API immediately.
-- **Demo users** (`DemoUserSeeder`, Development only): `demo@amps.dev` (Technician) and `admin@amps.dev` (Admin), password `demo1234`, matching the mobile app's demo credentials. They're seeded through EF's `UseSeeding`/`UseAsyncSeeding`, not `HasData`, because password hashes are salted and would change in every migration. In Development the API runs `MigrateAsync()` at startup, which creates the schema and seeds them.
+- **Demo data** (Development only): `Data/DemoDataSeeder` runs each feature's seeder in dependency order (`DemoUserSeeder`, then `DemoStationSeeder`; later device models, devices, issues). Each adds only the rows that are missing (users by email, stations by code), so it also fills an existing database and running it again changes nothing. Users: `technician1@amps.dev` … `technician8@amps.dev` (Technician) and `admin1@amps.dev`, `admin2@amps.dev` (Admin); each password is the email's local part (`technician1`), and the mobile app's demo login is `technician1`. Stations: 10, six in Stockholm and one each in Gothenburg, Malmö, Oslo and Copenhagen (`STO-006` inactive). They're seeded through EF's `UseSeeding`/`UseAsyncSeeding`, not `HasData`, because password hashes are salted and would change in every migration. In Development the API runs `MigrateAsync()` at startup, which creates the schema and seeds. For a fresh mock database: `docker compose down -v && docker compose up -d db`, then run the API.
 - **Enums are serialised as strings** in JSON (`JsonStringEnumConverter`), matching the token and the database.
+- **Fixed value lists are enums stored by name** (`UserRole`, `City`: `HasConversion<string>()`), so the OpenAPI document lists their values and the mobile client gets them as a typed union, e.g. for a select. Adding a value needs a code change and deploy but no migration; display labels ("Malmö") live in the mobile app.
 - **Not built yet (README "Next steps"):** refresh tokens and revocation. One access token lasts a shift (`AccessTokenMinutes`, 480).
 
 ## Decisions & trade-offs

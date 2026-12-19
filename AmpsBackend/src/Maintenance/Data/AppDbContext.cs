@@ -1,3 +1,4 @@
+using Maintenance.Devices.Models;
 using Maintenance.Users.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,6 +7,7 @@ namespace Maintenance.Data;
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options, TimeProvider clock)
     : DbContext(options)
 {
+    public DbSet<Station> Stations => Set<Station>();
     public DbSet<User> Users => Set<User>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

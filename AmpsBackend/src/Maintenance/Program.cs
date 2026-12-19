@@ -2,7 +2,6 @@ using System.Text.Json.Serialization;
 using Maintenance.Auth;
 using Maintenance.Common;
 using Maintenance.Data;
-using Maintenance.Users.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 
@@ -31,12 +30,12 @@ builder.Services.AddNpgsql<AppDbContext>(
             options
                 .UseSeeding(
                     (context, _) =>
-                        DemoUserSeeder
+                        DemoDataSeeder
                             .SeedAsync(context, CancellationToken.None)
                             .GetAwaiter()
                             .GetResult()
                 )
-                .UseAsyncSeeding((context, _, ct) => DemoUserSeeder.SeedAsync(context, ct));
+                .UseAsyncSeeding((context, _, ct) => DemoDataSeeder.SeedAsync(context, ct));
         }
     }
 );

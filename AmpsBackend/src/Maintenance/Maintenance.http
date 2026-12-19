@@ -5,8 +5,8 @@ POST {{Maintenance_HostAddress}}/auth/login
 Content-Type: application/json
 
 {
-  "email": "demo@amps.dev",
-  "password": "demo1234"
+  "email": "technician1@amps.dev",
+  "password": "technician1"
 }
 
 ###
