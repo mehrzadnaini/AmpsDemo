@@ -1,0 +1,17 @@
+@Maintenance_HostAddress = http://localhost:5009/api/v1
+
+# @name login
+POST {{Maintenance_HostAddress}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "demo@amps.dev",
+  "password": "demo1234"
+}
+
+###
+
+GET {{Maintenance_HostAddress}}/auth/me
+Authorization: Bearer {{login.response.body.accessToken}}
+
+###

@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: amps
+      POSTGRES_USER: amps
+      POSTGRES_PASSWORD: amps
+    ports:
+      - "5433:5432"
+    volumes:
+      - amps-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U amps -d amps"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  amps-db:
