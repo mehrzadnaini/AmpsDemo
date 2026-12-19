@@ -7,6 +7,7 @@ namespace Maintenance.Data;
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options, TimeProvider clock)
     : DbContext(options)
 {
+    public DbSet<Device> Devices => Set<Device>();
     public DbSet<Station> Stations => Set<Station>();
     public DbSet<User> Users => Set<User>();
 

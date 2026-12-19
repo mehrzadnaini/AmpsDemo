@@ -11,5 +11,6 @@ public static class DemoDataSeeder
     {
         await DemoUserSeeder.SeedAsync(context, ct);
         await DemoStationSeeder.SeedAsync(context, ct);
+        await DemoDeviceSeeder.SeedAsync(context, ct);
     }
 }
