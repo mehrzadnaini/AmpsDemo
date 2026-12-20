@@ -8,4 +8,5 @@ public static class IssueErrorCodes
     public const string CursorRequired = "CURSOR_REQUIRED";
     public const string IssueNotFound = "ISSUE_NOT_FOUND";
     public const string InvalidAssignee = "INVALID_ASSIGNEE";
+    public const string DeleteForbidden = "ISSUE_DELETE_FORBIDDEN";
 }

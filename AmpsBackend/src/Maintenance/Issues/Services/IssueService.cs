@@ -288,6 +288,24 @@ public class IssueService : IIssueService
         return await GetByIdAsync(id, ct);
     }
 
+    public async Task DeleteAsync(int userId, UserRole role, Guid id, CancellationToken ct)
+    {
+        Issue issue =
+            await _context.Issues.SingleOrDefaultAsync(i => i.Id == id, ct)
+            ?? throw new ApiException(StatusCodes.Status404NotFound, IssueErrorCodes.IssueNotFound);
+        // Issues raised by monitoring have no reporter, so only an admin can delete those.
+        if (role != UserRole.Admin && issue.ReportedById != userId)
+        {
+            throw new ApiException(StatusCodes.Status403Forbidden, IssueErrorCodes.DeleteForbidden);
+        }
+
+        var now = _clock.GetUtcNow();
+        issue.DeletedAt = now;
+        issue.DeletedById = userId;
+        AddHistory(issue, userId, now, IssueHistoryType.Deleted);
+        await _context.SaveChangesAsync(ct);
+    }
+
     private static void AddHistory(
         Issue issue,
         int userId,

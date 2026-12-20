@@ -49,4 +49,15 @@ public sealed class IssueController(IIssueService service) : ControllerBase
         UpdateIssueRequest request,
         CancellationToken ct
     ) => await service.UpdateAsync(User.GetUserId(), id, request, ct);
+
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteIssue(Guid id, CancellationToken ct)
+    {
+        await service.DeleteAsync(User.GetUserId(), User.GetUserRole(), id, ct);
+        return NoContent();
+    }
 }
