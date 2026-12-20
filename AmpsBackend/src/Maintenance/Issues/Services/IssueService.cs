@@ -150,6 +150,166 @@ public class IssueService : IIssueService
         return new IssuePageResponse(items, NextCursor: items.LastOrDefault()?.Id, HasMore: rows.Count > limit);
     }
 
+    public async Task<IssueDetailsResponse> GetByIdAsync(Guid id, CancellationToken ct)
+    {
+        var issues = _context.Issues.AsNoTracking().Where(i => i.Id == id);
+        var issue =
+            await issues.Select(ToResponse).SingleOrDefaultAsync(ct)
+            ?? throw new ApiException(StatusCodes.Status404NotFound, IssueErrorCodes.IssueNotFound);
+        var details = await issues
+            .Select(i => new
+            {
+                i.Description,
+                i.ResolutionNote,
+                ReportedBy = i.ReportedBy == null ? null : new IssueUserResponse(i.ReportedBy.Id, i.ReportedBy.Name),
+            })
+            .SingleAsync(ct);
+        var history = await _context
+            .IssueHistory.AsNoTracking()
+            .Where(h => h.IssueId == id)
+            .OrderBy(h => h.OccurredAt)
+            .ThenBy(h => h.Id)
+            .Select(h => new
+            {
+                h.Id,
+                h.Type,
+                h.FromStatus,
+                h.ToStatus,
+                h.Changes,
+                h.Note,
+                ChangedBy = h.ChangedBy == null ? null : new IssueUserResponse(h.ChangedBy.Id, h.ChangedBy.Name),
+                h.OccurredAt,
+            })
+            .ToListAsync(ct);
+
+        return new IssueDetailsResponse(
+            issue,
+            details.Description,
+            details.ReportedBy,
+            details.ResolutionNote,
+            history
+                .Select(h => new IssueHistoryResponse(
+                    h.Id,
+                    h.Type,
+                    h.FromStatus,
+                    h.ToStatus,
+                    h.Changes.Select(c => new IssueFieldChangeResponse(c.Field, c.OldValue, c.NewValue)).ToList(),
+                    h.Note,
+                    h.ChangedBy,
+                    h.OccurredAt
+                ))
+                .ToList()
+        );
+    }
+
+    public async Task<IssueDetailsResponse> UpdateAsync(
+        int userId,
+        Guid id,
+        UpdateIssueRequest request,
+        CancellationToken ct
+    )
+    {
+        Issue issue =
+            await _context.Issues.SingleOrDefaultAsync(i => i.Id == id, ct)
+            ?? throw new ApiException(StatusCodes.Status404NotFound, IssueErrorCodes.IssueNotFound);
+        // The version the client last saw: saving compares it with the row's, so an edit based on stale data gets a 409.
+        _context.Entry(issue).Property(i => i.Version).OriginalValue = request.Version;
+
+        if (
+            request.AssignedToId is { } assigneeId
+            && assigneeId != issue.AssignedToId
+            && !await _context.Users.AnyAsync(u => u.Id == assigneeId, ct)
+        )
+        {
+            throw new ApiException(
+                StatusCodes.Status400BadRequest,
+                IssueErrorCodes.InvalidAssignee,
+                nameof(request.AssignedToId)
+            );
+        }
+
+        var now = _clock.GetUtcNow();
+        var title = request.Title.Trim();
+        var description = TrimToNull(request.Description);
+        var resolutionNote = TrimToNull(request.ResolutionNote);
+
+        List<IssueFieldChange> changes = [];
+        void Track(string field, string? oldValue, string? newValue)
+        {
+            if (oldValue != newValue)
+            {
+                changes.Add(new IssueFieldChange { Field = field, OldValue = oldValue, NewValue = newValue });
+            }
+        }
+        Track(nameof(Issue.Title), issue.Title, title);
+        Track(nameof(Issue.Description), issue.Description, description);
+        Track(nameof(Issue.Category), issue.Category.ToString(), request.Category.ToString());
+        Track(nameof(Issue.Severity), issue.Severity.ToString(), request.Severity.ToString());
+        Track(nameof(Issue.ResolutionNote), issue.ResolutionNote, resolutionNote);
+
+        if (changes.Count > 0)
+        {
+            AddHistory(issue, userId, now, IssueHistoryType.Updated, changes: changes);
+        }
+        if (request.Status != issue.Status)
+        {
+            AddHistory(issue, userId, now, IssueHistoryType.StatusChanged, fromStatus: issue.Status, toStatus: request.Status);
+        }
+        if (request.AssignedToId != issue.AssignedToId)
+        {
+            AddHistory(
+                issue,
+                userId,
+                now,
+                IssueHistoryType.Assigned,
+                changes:
+                [
+                    new IssueFieldChange
+                    {
+                        Field = nameof(Issue.AssignedToId),
+                        OldValue = issue.AssignedToId?.ToString(),
+                        NewValue = request.AssignedToId?.ToString(),
+                    },
+                ]
+            );
+        }
+
+        // Kept while it stays resolved, so re-saving a resolved issue doesn't move its resolution time.
+        issue.ResolvedAt = request.Status != IssueStatus.Resolved ? null : issue.ResolvedAt ?? now;
+        issue.Title = title;
+        issue.Description = description;
+        issue.Category = request.Category;
+        issue.Severity = request.Severity;
+        issue.Status = request.Status;
+        issue.AssignedToId = request.AssignedToId;
+        issue.ResolutionNote = resolutionNote;
+
+        await _context.SaveChangesAsync(ct);
+        return await GetByIdAsync(id, ct);
+    }
+
+    private static void AddHistory(
+        Issue issue,
+        int userId,
+        DateTimeOffset now,
+        IssueHistoryType type,
+        IssueStatus? fromStatus = null,
+        IssueStatus? toStatus = null,
+        List<IssueFieldChange>? changes = null
+    ) =>
+        issue.History.Add(
+            new IssueHistory
+            {
+                IssueId = issue.Id,
+                Type = type,
+                FromStatus = fromStatus,
+                ToStatus = toStatus,
+                Changes = changes ?? [],
+                ChangedById = userId,
+                OccurredAt = now,
+            }
+        );
+
     private static IQueryable<Issue> ApplyFilters(IQueryable<Issue> query, GetListQueryFilters filters)
     {
         if (filters.Category is { } category)

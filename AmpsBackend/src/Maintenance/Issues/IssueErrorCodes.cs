@@ -6,4 +6,6 @@ public static class IssueErrorCodes
     public const string InvalidDevice = "INVALID_DEVICE";
     public const string InactiveStation = "INACTIVE_STATION";
     public const string CursorRequired = "CURSOR_REQUIRED";
+    public const string IssueNotFound = "ISSUE_NOT_FOUND";
+    public const string InvalidAssignee = "INVALID_ASSIGNEE";
 }

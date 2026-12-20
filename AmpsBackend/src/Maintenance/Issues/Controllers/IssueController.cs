@@ -30,4 +30,23 @@ public sealed class IssueController(IIssueService service) : ControllerBase
         [FromQuery] GetListQueryFilters filters,
         CancellationToken ct
     ) => await service.GetIssueListAsync(filters, ct);
+
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType<IssueDetailsResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<IssueDetailsResponse>> GetIssue(Guid id, CancellationToken ct) =>
+        await service.GetByIdAsync(id, ct);
+
+    [HttpPut("{id:guid}")]
+    [ProducesResponseType<IssueDetailsResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<IssueDetailsResponse>> UpdateIssue(
+        Guid id,
+        UpdateIssueRequest request,
+        CancellationToken ct
+    ) => await service.UpdateAsync(User.GetUserId(), id, request, ct);
 }

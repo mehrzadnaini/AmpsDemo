@@ -6,6 +6,6 @@ public sealed record IssueDetailsResponse(
     IssueResponse Issue,
     string? Description,
     IssueUserResponse? ReportedBy,
-    string? ResolutionNote
-// IReadOnlyList<IssueHistoryResponse> History
+    string? ResolutionNote,
+    IReadOnlyList<IssueHistoryResponse> History
 );
