@@ -27,19 +27,7 @@ public class IssueService : IIssueService
         CancellationToken ct
     )
     {
-        /* [Todo]
-        - Add More validations
-            1- Station is Active
-            2- Device is Active
-            3- Add Service Level Privileges
-                3.1- Who can add a Issue for a:
-                    - Station
-                    - Device
-                    ....
-        - Add Solution for auto-detect issues
-                
-        */
-
+        // TODO: limit which stations and devices a technician may log issues for, once technicians are linked to stations (no such data yet).
         User reporter =
             await _context.Users.SingleOrDefaultAsync(u => u.Id == userId, ct)
             ?? throw new ApiException(StatusCodes.Status401Unauthorized, ErrorCodes.UserNotFound);

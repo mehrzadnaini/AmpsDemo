@@ -153,6 +153,28 @@ describe("IssueDetailsScreen", () => {
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/issues/[id]/edit", params: { id: ISSUE.id } });
   });
 
+  describe("who may edit", () => {
+    it.each([
+      ["the reporter", DETAILS, REPORTER],
+      ["the assignee", { ...DETAILS, issue: { ...ISSUE, assignedTo: { id: 3, name: "Technician 2" } } }, { ...REPORTER, id: 3 }],
+      ["an admin", DETAILS, { ...REPORTER, id: 9, role: "Admin" as const }],
+    ])("offers Edit to %s", async (_who, details, user) => {
+      mockUser = user;
+      await renderScreen(jest.fn(async () => details));
+
+      expect(await screen.findByRole("button", { name: "Edit" })).toBeOnTheScreen();
+    });
+
+    it("offers no actions to another technician", async () => {
+      mockUser = { ...REPORTER, id: 3 };
+      await renderScreen(jest.fn(async () => DETAILS));
+
+      await screen.findByText("Cut at the plug.");
+      expect(screen.queryByRole("button", { name: "Edit" })).not.toBeOnTheScreen();
+      expect(screen.queryByRole("button", { name: "Delete" })).not.toBeOnTheScreen();
+    });
+  });
+
   describe("deleting", () => {
     it.each([
       ["the reporter", REPORTER],
@@ -171,7 +193,7 @@ describe("IssueDetailsScreen", () => {
       mockUser = user;
       await renderScreen(jest.fn(async () => details));
 
-      await screen.findByRole("button", { name: "Edit" });
+      await screen.findByText("Cut at the plug.");
       expect(screen.queryByRole("button", { name: "Delete" })).not.toBeOnTheScreen();
     });
 

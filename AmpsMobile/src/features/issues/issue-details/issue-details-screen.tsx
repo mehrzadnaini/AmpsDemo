@@ -18,6 +18,7 @@ import { CITY_LABELS, DEVICE_MODEL_LABELS } from "@features/stations";
 import { ApiError, formatDateTime } from "@utils";
 
 import { SeverityBadge, StatusBadge } from "../issue-badges";
+import { canDeleteIssue, canEditIssue } from "../issue-permissions";
 import {
   ISSUE_CATEGORY_LABELS,
   ISSUE_SOURCE_LABELS,
@@ -25,7 +26,6 @@ import {
   useDeleteIssue,
   useIssueDetails,
 } from "../service";
-import { canDeleteIssue } from "./can-delete-issue";
 import { DeleteIssueModal } from "./delete-issue-modal";
 import { DetailCard } from "./detail-card";
 import { DetailRow } from "./detail-row";
@@ -46,6 +46,7 @@ export function IssueDetailsScreen() {
   const isNotFound = error instanceof ApiError && error.kind === "notFound";
   const { user } = useAuth();
   const deleteIssue = useDeleteIssue(id);
+  const canEdit = !!details && !!user && canEditIssue(user, details);
   const canDelete = !!details && !!user && canDeleteIssue(user, details);
 
   const [isDeleteOpen, setDeleteOpen] = useState(false);
@@ -212,7 +213,7 @@ export function IssueDetailsScreen() {
         </BaseScrollView>
       )}
 
-      {details && (
+      {(canEdit || canDelete) && (
         <BaseView
           row
           gap="md"
@@ -229,15 +230,17 @@ export function IssueDetailsScreen() {
               style={styles.action}
             />
           )}
-          <BaseButton
-            title="Edit"
-            variant="secondary"
-            icon={EDIT_ICON}
-            onPress={() =>
-              router.push({ pathname: "/issues/[id]/edit", params: { id } })
-            }
-            style={styles.action}
-          />
+          {canEdit && (
+            <BaseButton
+              title="Edit"
+              variant="secondary"
+              icon={EDIT_ICON}
+              onPress={() =>
+                router.push({ pathname: "/issues/[id]/edit", params: { id } })
+              }
+              style={styles.action}
+            />
+          )}
         </BaseView>
       )}
 

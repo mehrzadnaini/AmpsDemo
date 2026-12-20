@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { Alert } from "react-native";
 
+import type { AuthUser } from "@features/auth";
 import { ApiError } from "@utils";
 
 import { configureIssues, type IssueDetails } from "../../service";
@@ -29,6 +30,10 @@ jest.mock("expo-router", () => ({
     };
   },
 }));
+
+const REPORTER: AuthUser = { id: 2, name: "Technician 1", email: "technician1@amps.dev", role: "Technician" };
+let mockUser: AuthUser = REPORTER;
+jest.mock("@features/auth", () => ({ useAuth: () => ({ user: mockUser }) }));
 
 const ISSUE = makeIssue({ title: "Cable cut", status: "Open", severity: "Critical", version: 7 });
 const DETAILS: IssueDetails = {
@@ -65,7 +70,16 @@ async function renderLoaded(options?: Parameters<typeof renderScreen>[0]) {
 }
 
 describe("IssueEditScreen", () => {
+  it("says who may edit instead of showing the form to anyone else", async () => {
+    mockUser = { ...REPORTER, id: 3 };
+    await renderScreen();
+
+    expect(await screen.findByText("Only an admin, the reporter or the assignee can edit this issue.")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeOnTheScreen();
+  });
+
   beforeEach(() => {
+    mockUser = REPORTER;
     jest.restoreAllMocks();
     jest.clearAllMocks();
     mockGuard.isActive = false;

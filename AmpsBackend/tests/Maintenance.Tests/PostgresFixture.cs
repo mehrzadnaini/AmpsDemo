@@ -10,13 +10,14 @@ public sealed class PostgresFixture : IAsyncLifetime
 {
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18").Build();
 
+    public string ConnectionString => _container.GetConnectionString();
     public DbContextOptions<AppDbContext> Options { get; private set; } = null!;
 
     public async ValueTask InitializeAsync()
     {
         await _container.StartAsync();
         Options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseNpgsql(_container.GetConnectionString())
+            .UseNpgsql(ConnectionString)
             .UseSnakeCaseNamingConvention()
             .Options;
         await using var context = new AppDbContext(Options, TimeProvider.System);

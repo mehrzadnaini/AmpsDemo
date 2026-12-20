@@ -104,7 +104,11 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.UseHttpsRedirection();
+// The app calls the API over plain HTTP in development (emulator 10.0.2.2, a phone's LAN IP), which a redirect would break.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

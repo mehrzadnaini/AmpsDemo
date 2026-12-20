@@ -2,7 +2,9 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { StyleSheet } from "react-native";
 
 import { BaseButton, BaseScreen, BaseSpinner, BaseText, BaseView, SEPARATOR_WIDTH, useTheme } from "@amps-ui";
+import { useAuth } from "@features/auth";
 
+import { canEditIssue } from "../issue-permissions";
 import { useIssueDetails } from "../service";
 import { IssueEditForm } from "./issue-edit-form";
 
@@ -13,6 +15,9 @@ export function IssueEditScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const { details, error, refresh } = useIssueDetails(id);
+  const { user } = useAuth();
+  // Edit is only offered to those allowed, but the route can still be opened directly.
+  const isAllowed = !!details && !!user && canEditIssue(user, details);
 
   return (
     <BaseScreen bottomBorder>
@@ -23,8 +28,14 @@ export function IssueEditScreen() {
         </BaseText>
       </BaseView>
 
-      {details ? (
+      {details && isAllowed ? (
         <IssueEditForm details={details} onLeave={() => router.back()} onReload={refresh} />
+      ) : details ? (
+        <BaseView padding="lg" style={styles.centered}>
+          <BaseText color="textMuted" align="center" accessibilityRole="alert">
+            Only an admin, the reporter or the assignee can edit this issue.
+          </BaseText>
+        </BaseView>
       ) : (
         <BaseView padding="lg" gap="md" style={styles.centered}>
           {error ? (
