@@ -21,6 +21,7 @@ import { ActiveFilters } from "./active-filters";
 import { FilterBar } from "./filter-bar";
 import { FiltersModal, type ModalFilters } from "./filters-modal";
 import { IssueRow } from "./issue-row";
+import { LoadMoreFooter } from "./load-more-footer";
 
 const SEARCH_DELAY_MS = 300;
 // In screen heights left to scroll: the next page loads while two screens of rows remain, so a quick scroll doesn't hit the end and wait.
@@ -122,15 +123,11 @@ export function IssueListScreen() {
               </BaseText>
             }
             ListFooterComponent={
-              list.isLoadingMore ? (
-                <BaseSpinner accessibilityLabel="Loading more issues" />
-              ) : list.error ? (
-                <BaseButton
-                  title="Couldn't load more. Try again"
-                  variant="secondary"
-                  onPress={list.loadMore}
-                />
-              ) : undefined
+              <LoadMoreFooter
+                isLoading={list.isLoadingMore}
+                error={list.loadMoreError}
+                onRetry={list.retryLoadMore}
+              />
             }
           />
         )}

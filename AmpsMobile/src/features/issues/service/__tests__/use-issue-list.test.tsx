@@ -1,5 +1,8 @@
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 
+import { QueryClient } from "@tanstack/react-query";
+
+import { shouldRetry } from "@config";
 import { ApiError } from "@utils";
 
 import { configureIssues } from "../configure-issues";
@@ -15,6 +18,55 @@ async function renderList(api = createFakeApi(), filters = {}) {
 }
 
 describe("useIssueList", () => {
+  describe("loading more while the connection is lost", () => {
+    const first = makeIssue();
+    const second = makeIssue();
+    let isOnline = false;
+    const list = jest.fn(async ({ cursor }: { cursor?: string }) => {
+      if (!cursor) return makePage([first], true);
+      if (!isOnline) throw new ApiError("network");
+      return makePage([second]);
+    });
+
+    async function failToLoadMore() {
+      isOnline = false;
+      list.mockClear();
+      configureIssues({ api: createFakeApi({ list }) });
+      // The app's retry rule, without the backoff delay.
+      const queryClient = new QueryClient({ defaultOptions: { queries: { retry: shouldRetry, retryDelay: 0 } } });
+      const view = await renderHook(() => useIssueList({}), { wrapper: wrapperFor(queryClient) });
+      await waitFor(() => expect(view.result.current.hasMore).toBe(true));
+      await act(async () => view.result.current.loadMore());
+      await waitFor(() => expect(view.result.current.loadMoreError).toBeInstanceOf(ApiError));
+      return view.result;
+    }
+
+    it("tries three times before reporting the error", async () => {
+      await failToLoadMore();
+
+      expect(list.mock.calls.filter(([request]) => request.cursor === first.id)).toHaveLength(3);
+    });
+
+    it("doesn't try again on scrolling once it has failed", async () => {
+      const result = await failToLoadMore();
+      const calls = list.mock.calls.length;
+
+      await act(async () => result.current.loadMore());
+
+      expect(list).toHaveBeenCalledTimes(calls);
+    });
+
+    it("loads the page when retried after the connection is back", async () => {
+      const result = await failToLoadMore();
+      isOnline = true;
+
+      await act(async () => result.current.retryLoadMore());
+
+      await waitFor(() => expect(result.current.issues).toEqual([first, second]));
+      expect(result.current.loadMoreError).toBeNull();
+    });
+  });
+
   it("loads the first page with the filters", async () => {
     const issue = makeIssue();
     const api = createFakeApi({ list: jest.fn(async () => makePage([issue])) });

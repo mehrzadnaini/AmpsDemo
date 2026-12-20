@@ -11,7 +11,11 @@ export type UseIssueListResult = {
   error: Error | null;
   hasMore: boolean;
   isLoadingMore: boolean;
+  /** Set once loading the next page failed every attempt; cleared by retryLoadMore or a refresh. */
+  loadMoreError: Error | null;
+  /** Loads the next page, unless the last try failed: scrolling alone mustn't keep retrying, only retryLoadMore does. */
   loadMore(): void;
+  retryLoadMore(): void;
   isRefreshing: boolean;
   refresh(): void;
 };
@@ -33,8 +37,12 @@ export function useIssueList(filters: IssueFilters): UseIssueListResult {
     error: query.error,
     hasMore: query.hasNextPage,
     isLoadingMore: query.isFetchingNextPage,
+    loadMoreError: query.isFetchNextPageError ? query.error : null,
     loadMore: () => {
-      if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage();
+      if (query.hasNextPage && !query.isFetchingNextPage && !query.isFetchNextPageError) void query.fetchNextPage();
+    },
+    retryLoadMore: () => {
+      if (!query.isFetchingNextPage) void query.fetchNextPage();
     },
     isRefreshing: query.isRefetching && !query.isFetchingNextPage,
     refresh: () => void query.refetch(),

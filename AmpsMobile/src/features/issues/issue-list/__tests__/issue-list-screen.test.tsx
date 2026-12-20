@@ -198,4 +198,25 @@ describe("IssueListScreen", () => {
     );
     expect(screen.getByRole("button", { name: "Filters, 1 active" })).toBeOnTheScreen();
   });
+
+  it("says the connection is lost when more issues can't load, and loads them on Try again", async () => {
+    let isOnline = false;
+    await renderScreen(async ({ cursor }) => {
+      if (!cursor) return { issues: [makeIssue("2", { title: "Newest issue" })], nextCursor: "2", hasMore: true };
+      if (!isOnline) throw new ApiError("network");
+      return { issues: [makeIssue("1", { title: "Older issue" })], nextCursor: "1", hasMore: false };
+    });
+    await screen.findByText("Newest issue");
+
+    await fireEvent(screen.getByTestId("issue-list"), "endReached");
+
+    expect(await screen.findByText("Connection lost")).toBeOnTheScreen();
+    expect(screen.getByText(new ApiError("network").message)).toBeOnTheScreen();
+
+    isOnline = true;
+    await fireEvent.press(screen.getByRole("button", { name: "Try again" }));
+
+    expect(await screen.findByText("Older issue")).toBeOnTheScreen();
+    expect(screen.queryByText("Connection lost")).not.toBeOnTheScreen();
+  });
 });
