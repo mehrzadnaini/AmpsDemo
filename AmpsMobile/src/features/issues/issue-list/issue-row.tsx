@@ -9,8 +9,7 @@ import {
   ISSUE_STATUS_LABELS,
   type Issue,
 } from "../service";
-import { SeverityBadge } from "./severity-badge";
-import { StatusBadge } from "./status-badge";
+import { SeverityBadge, StatusBadge } from "../issue-badges";
 
 const CHEVRON = { ios: "chevron.right", android: "chevron_right" } as const;
 
