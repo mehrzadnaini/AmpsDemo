@@ -1,7 +1,7 @@
 appId: com.mehrzadnaini.AmpsMobile
 name: 04-technician-permissions
 env:
-  API_URL: http://localhost:5009
+  API_URL: http://localhost:8080
 ---
 - runScript:
     file: ../scripts/find-technician-issues.js

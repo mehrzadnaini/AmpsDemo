@@ -1,4 +1,4 @@
-@Maintenance_HostAddress = http://localhost:5009/api/v1
+@Maintenance_HostAddress = http://localhost:8080/api/v1
 
 # @name login
 POST {{Maintenance_HostAddress}}/auth/login

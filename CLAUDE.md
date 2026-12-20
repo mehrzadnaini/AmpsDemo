@@ -45,7 +45,7 @@ The code explains *what* it does through names, types and small functions. Comme
 
 ## Running locally
 ```bash
-# API (http://localhost:5009) and its database, in Docker
+# API (http://localhost:8080) and its database, in Docker
 docker compose up -d --build
 
 # or the API from source, with only the database in Docker
