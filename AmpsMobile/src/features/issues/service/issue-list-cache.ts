@@ -1,5 +1,6 @@
-import type { InfiniteData } from "@tanstack/react-query";
+import type { InfiniteData, QueryClient } from "@tanstack/react-query";
 
+import { issueKeys } from "./issue-keys";
 import type { Issue, IssueFilters, IssuePage } from "./types";
 
 export type IssueListData = InfiniteData<IssuePage, string | null>;
@@ -29,4 +30,27 @@ export function matchesFilters(issue: Issue, filters: IssueFilters): boolean | n
   if (filters.deviceId !== undefined && issue.device.id !== filters.deviceId) return false;
   if (filters.search?.trim()) return null;
   return true;
+}
+
+/** The issue as any loaded list has it, to show while its details load. */
+export function findCachedIssue(queryClient: QueryClient, id: string): Issue | undefined {
+  for (const [, data] of queryClient.getQueriesData<IssueListData>({ queryKey: issueKeys.lists() })) {
+    const issue = data?.pages?.flatMap((page) => page.issues).find((candidate) => candidate.id === id);
+    if (issue) return issue;
+  }
+  return undefined;
+}
+
+/** Puts the saved issue in place of the old one, or takes it out when it no longer belongs in the list. */
+export function replaceIssue(data: IssueListData, issue: Issue, belongs: boolean): IssueListData {
+  if (!data.pages.some((page) => page.issues.some((candidate) => candidate.id === issue.id))) return data;
+  return {
+    ...data,
+    pages: data.pages.map((page) => ({
+      ...page,
+      issues: belongs
+        ? page.issues.map((candidate) => (candidate.id === issue.id ? issue : candidate))
+        : page.issues.filter((candidate) => candidate.id !== issue.id),
+    })),
+  };
 }

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetApiV1AuthMeData, GetApiV1AuthMeErrors, GetApiV1AuthMeResponses, GetApiV1IssuesData, GetApiV1IssuesErrors, GetApiV1IssuesResponses, PostApiV1AuthLoginData, PostApiV1AuthLoginErrors, PostApiV1AuthLoginResponses, PostApiV1IssuesData, PostApiV1IssuesErrors, PostApiV1IssuesResponses } from './types.gen';
+import type { GetApiV1AuthMeData, GetApiV1AuthMeErrors, GetApiV1AuthMeResponses, GetApiV1IssuesByIdData, GetApiV1IssuesByIdErrors, GetApiV1IssuesByIdResponses, GetApiV1IssuesData, GetApiV1IssuesErrors, GetApiV1IssuesResponses, PostApiV1AuthLoginData, PostApiV1AuthLoginErrors, PostApiV1AuthLoginResponses, PostApiV1IssuesData, PostApiV1IssuesErrors, PostApiV1IssuesResponses, PutApiV1IssuesByIdData, PutApiV1IssuesByIdErrors, PutApiV1IssuesByIdResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -47,5 +47,21 @@ export const postApiV1Issues = <ThrowOnError extends boolean = false>(options?: 
     headers: {
         'Content-Type': 'application/json',
         ...options?.headers
+    }
+});
+
+export const getApiV1IssuesById = <ThrowOnError extends boolean = false>(options: Options<GetApiV1IssuesByIdData, ThrowOnError>): RequestResult<GetApiV1IssuesByIdResponses, GetApiV1IssuesByIdErrors, ThrowOnError> => (options.client ?? client).get<GetApiV1IssuesByIdResponses, GetApiV1IssuesByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/issues/{id}',
+    ...options
+});
+
+export const putApiV1IssuesById = <ThrowOnError extends boolean = false>(options: Options<PutApiV1IssuesByIdData, ThrowOnError>): RequestResult<PutApiV1IssuesByIdResponses, PutApiV1IssuesByIdErrors, ThrowOnError> => (options.client ?? client).put<PutApiV1IssuesByIdResponses, PutApiV1IssuesByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/issues/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
     }
 });

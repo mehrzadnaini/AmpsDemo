@@ -122,4 +122,85 @@ describe("createHttpIssuesApi", () => {
     await expect(failure).rejects.toBeInstanceOf(ApiError);
     await expect(failure).rejects.toMatchObject({ kind: "validation", fieldErrors: { device_id: ["INVALID_DEVICE"] } });
   });
+
+  it("gets an issue's details with the history mapped to app models", async () => {
+    const get = succeeding({
+      issue: DTO,
+      description: "Cracked casing",
+      reported_by: { id: 2, name: "Technician 1" },
+      resolution_note: null,
+      history: [
+        {
+          id: 10,
+          type: "Updated",
+          from_status: null,
+          to_status: null,
+          changes: [{ field: "Severity", old_value: "Low", new_value: "High" }],
+          note: null,
+          changed_by: null,
+          occurred_at: "2026-12-20T09:00:00Z",
+        },
+      ],
+    });
+
+    const details = await createHttpIssuesApi({ get: get as never }).get(DTO.id);
+
+    expect(get).toHaveBeenCalledWith({ path: { id: DTO.id } });
+    expect(details).toMatchObject({
+      issue: { id: DTO.id, device: { serialNumber: "A2-100001" } },
+      description: "Cracked casing",
+      reportedBy: { id: 2, name: "Technician 1" },
+      resolutionNote: null,
+      history: [
+        {
+          id: 10,
+          type: "Updated",
+          fromStatus: null,
+          changes: [{ field: "Severity", oldValue: "Low", newValue: "High" }],
+          changedBy: null,
+          occurredAt: "2026-12-20T09:00:00Z",
+        },
+      ],
+    });
+  });
+
+  it("throws a notFound ApiError for an unknown issue", async () => {
+    const get = jest.fn(async () => ({
+      data: undefined,
+      error: { title: "ISSUE_NOT_FOUND" },
+      request: {} as Request,
+      response: { status: 404 } as Response,
+    }));
+
+    await expect(createHttpIssuesApi({ get: get as never }).get("missing")).rejects.toMatchObject({ kind: "notFound" });
+  });
+
+  it("saves an edit with the API's field names and returns the saved details", async () => {
+    const update = succeeding({ issue: { ...DTO, status: "Resolved" }, description: null, reported_by: null, resolution_note: "Done", history: [] });
+
+    const saved = await createHttpIssuesApi({ update: update as never }).update(DTO.id, {
+      title: "Damaged connector",
+      category: "Connector",
+      severity: "High",
+      status: "Resolved",
+      assignedToId: 3,
+      resolutionNote: "Done",
+      version: 42,
+    });
+
+    expect(update).toHaveBeenCalledWith({
+      path: { id: DTO.id },
+      body: {
+        title: "Damaged connector",
+        description: undefined,
+        category: "Connector",
+        severity: "High",
+        status: "Resolved",
+        assigned_to_id: 3,
+        resolution_note: "Done",
+        version: 42,
+      },
+    });
+    expect(saved).toMatchObject({ issue: { status: "Resolved" }, resolutionNote: "Done" });
+  });
 });

@@ -26,11 +26,38 @@ export type DeviceModel = 'Luna' | 'Dawn' | 'DawnProfessional' | 'Aura2';
 
 export type IssueCategory = 'Connector' | 'Cable' | 'Electrical' | 'Connectivity' | 'Authorization' | 'Firmware' | 'PhysicalDamage' | 'Other';
 
+export type IssueDetailsResponse = {
+    issue: IssueResponse;
+    description?: string | null;
+    reported_by?: IssueUserResponse | null;
+    resolution_note?: string | null;
+    history: Array<IssueHistoryResponse>;
+};
+
 export type IssueDeviceResponse = {
     id: number;
     serial_number: string;
     model: DeviceModel;
 };
+
+export type IssueFieldChangeResponse = {
+    field: string;
+    old_value?: string | null;
+    new_value?: string | null;
+};
+
+export type IssueHistoryResponse = {
+    id: number;
+    type: IssueHistoryType;
+    from_status?: IssueStatus | null;
+    to_status?: IssueStatus | null;
+    changes: Array<IssueFieldChangeResponse>;
+    note?: string | null;
+    changed_by?: IssueUserResponse | null;
+    occurred_at: string;
+};
+
+export type IssueHistoryType = 'Created' | 'Updated' | 'StatusChanged' | 'Assigned' | 'Commented' | 'Deleted';
 
 export type IssueListDirection = 'Older' | 'Newer';
 
@@ -92,6 +119,17 @@ export type ProblemDetails = {
     detail?: string | null;
     instance?: string | null;
     [key: string]: unknown;
+};
+
+export type UpdateIssueRequest = {
+    title: string;
+    description?: string | null;
+    category: IssueCategory;
+    severity: IssueSeverity;
+    status: IssueStatus;
+    assigned_to_id?: number | null;
+    resolution_note?: string | null;
+    version: number;
 };
 
 export type UserRole = 'Technician' | 'Admin';
@@ -227,3 +265,73 @@ export type PostApiV1IssuesResponses = {
 };
 
 export type PostApiV1IssuesResponse = PostApiV1IssuesResponses[keyof PostApiV1IssuesResponses];
+
+export type GetApiV1IssuesByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/issues/{id}';
+};
+
+export type GetApiV1IssuesByIdErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiV1IssuesByIdError = GetApiV1IssuesByIdErrors[keyof GetApiV1IssuesByIdErrors];
+
+export type GetApiV1IssuesByIdResponses = {
+    /**
+     * OK
+     */
+    200: IssueDetailsResponse;
+};
+
+export type GetApiV1IssuesByIdResponse = GetApiV1IssuesByIdResponses[keyof GetApiV1IssuesByIdResponses];
+
+export type PutApiV1IssuesByIdData = {
+    body?: UpdateIssueRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/issues/{id}';
+};
+
+export type PutApiV1IssuesByIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: ValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PutApiV1IssuesByIdError = PutApiV1IssuesByIdErrors[keyof PutApiV1IssuesByIdErrors];
+
+export type PutApiV1IssuesByIdResponses = {
+    /**
+     * OK
+     */
+    200: IssueDetailsResponse;
+};
+
+export type PutApiV1IssuesByIdResponse = PutApiV1IssuesByIdResponses[keyof PutApiV1IssuesByIdResponses];

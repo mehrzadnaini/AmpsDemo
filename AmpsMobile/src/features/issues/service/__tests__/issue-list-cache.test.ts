@@ -1,5 +1,6 @@
-import { matchesFilters, newestIssueId, prependIssues, type IssueListData } from "../issue-list-cache";
-import { makeIssue, makePage } from "./test-helpers";
+import { issueKeys } from "../issue-keys";
+import { findCachedIssue, matchesFilters, newestIssueId, prependIssues, replaceIssue, type IssueListData } from "../issue-list-cache";
+import { createTestQueryClient, makeIssue, makePage } from "./test-helpers";
 
 function listOf(...pages: ReturnType<typeof makePage>[]): IssueListData {
   return { pages, pageParams: pages.map((_, index) => (index === 0 ? null : `cursor-${index}`)) };
@@ -63,5 +64,46 @@ describe("matchesFilters", () => {
   it("can't decide a search, but still rejects on the other filters", () => {
     expect(matchesFilters(issue, { search: "cable" })).toBeNull();
     expect(matchesFilters(issue, { search: "cable", status: "Resolved" })).toBe(false);
+  });
+});
+
+describe("findCachedIssue", () => {
+  it("finds the issue on any page of any loaded list", () => {
+    const queryClient = createTestQueryClient();
+    const wanted = makeIssue();
+    queryClient.setQueryData<IssueListData>(issueKeys.list({}), { pages: [makePage([makeIssue()])], pageParams: [null] });
+    queryClient.setQueryData<IssueListData>(issueKeys.list({ status: "Open" }), {
+      pages: [makePage([makeIssue()]), makePage([wanted])],
+      pageParams: [null, "x"],
+    });
+
+    expect(findCachedIssue(queryClient, wanted.id)).toEqual(wanted);
+  });
+
+  it("is undefined when no list has it", () => {
+    expect(findCachedIssue(createTestQueryClient(), "missing")).toBeUndefined();
+  });
+});
+
+describe("replaceIssue", () => {
+  const old = makeIssue({ status: "Open" });
+  const other = makeIssue();
+  const data: IssueListData = { pages: [makePage([other]), makePage([old])], pageParams: [null, "x"] };
+  const saved = { ...old, status: "Resolved" as const };
+
+  it("puts the saved issue in place of the old one", () => {
+    expect(replaceIssue(data, saved, true).pages[1].issues).toEqual([saved]);
+  });
+
+  it("takes it out when it no longer belongs in the list", () => {
+    const result = replaceIssue(data, saved, false);
+
+    expect(result.pages.flatMap((page) => page.issues)).toEqual([other]);
+  });
+
+  it("leaves a list without the issue as it was", () => {
+    const without: IssueListData = { pages: [makePage([other])], pageParams: [null] };
+
+    expect(replaceIssue(without, saved, true)).toBe(without);
   });
 });

@@ -66,6 +66,39 @@ export type Issue = {
   version: number;
 };
 
+export type IssueHistoryType = "Created" | "Updated" | "StatusChanged" | "Assigned" | "Commented" | "Deleted";
+
+export type IssueFieldChange = {
+  /** The API's C# field name, e.g. "Severity" or "AssignedToId". */
+  field: string;
+  /** As text: an enum name, a user id or free text depending on the field. */
+  oldValue: string | null;
+  newValue: string | null;
+};
+
+export type IssueHistoryEntry = {
+  id: number;
+  type: IssueHistoryType;
+  fromStatus: IssueStatus | null;
+  toStatus: IssueStatus | null;
+  changes: IssueFieldChange[];
+  note: string | null;
+  /** Null when monitoring recorded the event. */
+  changedBy: { id: number; name: string } | null;
+  /** ISO 8601 UTC. */
+  occurredAt: string;
+};
+
+export type IssueDetails = {
+  issue: Issue;
+  description: string | null;
+  /** Null when monitoring raised the issue itself. */
+  reportedBy: { id: number; name: string } | null;
+  resolutionNote: string | null;
+  /** Oldest first. */
+  history: IssueHistoryEntry[];
+};
+
 export type IssueFilters = {
   category?: IssueCategory;
   severity?: IssueSeverity;
@@ -101,7 +134,21 @@ export type NewIssue = {
   deviceId: number;
 };
 
+export type IssueUpdate = {
+  title: string;
+  description?: string;
+  category: IssueCategory;
+  severity: IssueSeverity;
+  status: IssueStatus;
+  assignedToId: number | null;
+  resolutionNote?: string;
+  /** The version the edit started from; the API rejects the save with a conflict if the issue changed since. */
+  version: number;
+};
+
 export type IssuesApi = {
   list(request: IssueListRequest): Promise<IssuePage>;
+  get(id: string): Promise<IssueDetails>;
+  update(id: string, update: IssueUpdate): Promise<IssueDetails>;
   create(issue: NewIssue): Promise<Issue>;
 };

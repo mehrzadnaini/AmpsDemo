@@ -5,4 +5,5 @@ export const issueKeys = {
   lists: () => [...issueKeys.all, "list"] as const,
   list: (filters: IssueFilters) => [...issueKeys.lists(), filters] as const,
   newerThanList: (filters: IssueFilters) => [...issueKeys.list(filters), "newer"] as const,
+  detail: (id: string) => [...issueKeys.all, "detail", id] as const,
 };

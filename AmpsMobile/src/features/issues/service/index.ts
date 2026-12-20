@@ -5,6 +5,10 @@ export type {
   City,
   DeviceModel,
   Issue,
+  IssueDetails,
+  IssueFieldChange,
+  IssueHistoryEntry,
+  IssueHistoryType,
   IssueCategory,
   IssueFilters,
   IssuePage,
@@ -12,8 +16,12 @@ export type {
   IssueSource,
   IssueStatus,
   IssuesApi,
+  IssueUpdate,
   NewIssue,
 } from "./types";
 export { useCreateIssue } from "./use-create-issue";
+export { useIssueDetails } from "./use-issue-details";
+export type { UseIssueDetailsResult } from "./use-issue-details";
 export { useIssueList } from "./use-issue-list";
+export { useUpdateIssue } from "./use-update-issue";
 export type { UseIssueListResult } from "./use-issue-list";

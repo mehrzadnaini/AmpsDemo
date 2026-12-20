@@ -34,7 +34,9 @@ export function makePage(issues: Issue[], hasMore = false): IssuePage {
 export function createFakeApi(overrides: Partial<IssuesApi> = {}): jest.Mocked<IssuesApi> {
   return {
     list: jest.fn(async () => makePage([])),
+    get: jest.fn(async (id: string) => ({ issue: makeIssue({ id }), description: null, reportedBy: null, resolutionNote: null, history: [] })),
     create: jest.fn(async () => makeIssue()),
+    update: jest.fn(async (id: string) => ({ issue: makeIssue({ id }), description: null, reportedBy: null, resolutionNote: null, history: [] })),
     ...overrides,
   } as jest.Mocked<IssuesApi>;
 }
