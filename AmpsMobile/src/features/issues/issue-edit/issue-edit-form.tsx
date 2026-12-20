@@ -18,14 +18,32 @@ import {
 } from "@amps-ui";
 import { ApiError } from "@utils";
 
-import { DESCRIPTION_MAX_LENGTH, RESOLUTION_NOTE_MAX_LENGTH, TITLE_MAX_LENGTH } from "../issue-form";
-import { ISSUE_SEVERITY_LABELS, ISSUE_STATUS_LABELS, type IssueDetails, useUpdateIssue } from "../service";
-import { issueEditSchema, type IssueEditInput, type IssueEditValues } from "./issue-edit-schema";
+import {
+  DESCRIPTION_MAX_LENGTH,
+  RESOLUTION_NOTE_MAX_LENGTH,
+  TITLE_MAX_LENGTH,
+} from "../issue-form";
+import {
+  ISSUE_SEVERITY_LABELS,
+  ISSUE_STATUS_LABELS,
+  type IssueDetails,
+  useUpdateIssue,
+} from "../service";
+import {
+  issueEditSchema,
+  type IssueEditInput,
+  type IssueEditValues,
+} from "./issue-edit-schema";
 
 const TEXT_AREA_MIN_HEIGHT = 112;
 
-const toOptions = <T extends string>(labels: Record<T, string>): BaseSelectOption<T>[] =>
-  (Object.keys(labels) as T[]).map((value) => ({ value, label: labels[value] }));
+const toOptions = <T extends string>(
+  labels: Record<T, string>,
+): BaseSelectOption<T>[] =>
+  (Object.keys(labels) as T[]).map((value) => ({
+    value,
+    label: labels[value],
+  }));
 
 const SEVERITY_OPTIONS = toOptions(ISSUE_SEVERITY_LABELS);
 const STATUS_OPTIONS = toOptions(ISSUE_STATUS_LABELS);
@@ -39,7 +57,8 @@ const FORM_FIELDS: Record<string, keyof IssueEditInput> = {
   resolution_note: "resolutionNote",
 };
 
-const CONFLICT_MESSAGE = "Someone else changed this issue while you were editing. Reload it to see their changes, then edit again.";
+const CONFLICT_MESSAGE =
+  "Someone else changed this issue while you were editing. Reload it to see their changes, then edit again.";
 
 export type IssueEditFormProps = {
   details: IssueDetails;
@@ -49,13 +68,21 @@ export type IssueEditFormProps = {
   onReload(): void;
 };
 
-export function IssueEditForm({ details, onLeave, onReload }: IssueEditFormProps) {
+export function IssueEditForm({
+  details,
+  onLeave,
+  onReload,
+}: IssueEditFormProps) {
   const { colors } = useTheme();
   // Fixed when editing starts: a background refetch mustn't move the version, or a save could overwrite someone else's change.
   const [original] = useState(details);
   const { issue } = original;
   const updateIssue = useUpdateIssue(issue.id);
-  const { control, handleSubmit, setError, formState } = useForm<IssueEditInput, unknown, IssueEditValues>({
+  const { control, handleSubmit, setError, formState } = useForm<
+    IssueEditInput,
+    unknown,
+    IssueEditValues
+  >({
     resolver: zodResolver(issueEditSchema),
     defaultValues: {
       title: issue.title,
@@ -70,14 +97,22 @@ export function IssueEditForm({ details, onLeave, onReload }: IssueEditFormProps
   const { errors, isDirty, isSubmitting } = formState;
   const isConflict = errors.root?.type === "conflict";
 
-  // Covers every way out (Abort, Back, Android back, the iOS swipe), so unsaved edits are never lost without asking.
-  const allowLeaving = usePreventRemove(isDirty && !isSubmitting, ({ repeat }) => {
-    Alert.alert("Discard your changes?", "Your edits to this issue won't be saved.", [
-      { text: "Keep editing", style: "cancel" },
-      { text: "Discard", style: "destructive", onPress: repeat },
-    ]);
-  });
+  const [isLeaving, setLeaving] = useState(false);
+  const allowLeaving = usePreventRemove(
+    isDirty && !isSubmitting && !isLeaving,
+    ({ repeat }) => {
+      Alert.alert(
+        "Discard your changes?",
+        "Your edits to this issue won't be saved.",
+        [
+          { text: "Keep editing", style: "cancel" },
+          { text: "Discard", style: "destructive", onPress: repeat },
+        ],
+      );
+    },
+  );
   const leave = () => {
+    setLeaving(true);
     allowLeaving();
     onLeave();
   };
@@ -102,16 +137,29 @@ export function IssueEditForm({ details, onLeave, onReload }: IssueEditFormProps
       return;
     }
     if (cause instanceof ApiError && cause.kind === "validation") {
-      const fields = Object.entries(cause.fieldErrors).filter(([field]) => FORM_FIELDS[field] !== undefined);
-      for (const [field, [message]] of fields) setError(FORM_FIELDS[field], { message });
+      const fields = Object.entries(cause.fieldErrors).filter(
+        ([field]) => FORM_FIELDS[field] !== undefined,
+      );
+      for (const [field, [message]] of fields)
+        setError(FORM_FIELDS[field], { message });
       if (fields.length > 0) return;
     }
-    setError("root", { message: cause instanceof Error ? cause.message : "Couldn't save the issue. Try again." });
+    setError("root", {
+      message:
+        cause instanceof Error
+          ? cause.message
+          : "Couldn't save the issue. Try again.",
+    });
   }
 
   return (
     <>
-      <BaseScrollView background="background" padding="lg" gap="lg" style={styles.fields}>
+      <BaseScrollView
+        background="background"
+        padding="lg"
+        gap="lg"
+        style={styles.fields}
+      >
         <Controller
           control={control}
           name="title"
@@ -213,8 +261,20 @@ export function IssueEditForm({ details, onLeave, onReload }: IssueEditFormProps
         )}
       </BaseScrollView>
 
-      <BaseView row gap="md" padding="lg" background="background" style={[styles.actions, { borderColor: colors.separator }]}>
-        <BaseButton title="Abort" variant="secondary" onPress={onLeave} disabled={isSubmitting} style={styles.action} />
+      <BaseView
+        row
+        gap="md"
+        padding="lg"
+        background="background"
+        style={[styles.actions, { borderColor: colors.separator }]}
+      >
+        <BaseButton
+          title="Abort"
+          variant="secondary"
+          onPress={onLeave}
+          disabled={isSubmitting}
+          style={styles.action}
+        />
         <BaseButton
           title="Save"
           onPress={() => void save()}

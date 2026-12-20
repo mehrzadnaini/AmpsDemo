@@ -135,6 +135,25 @@ describe("IssueEditScreen", () => {
     });
   });
 
+  it("still leaves without asking when going back is handled after the save has settled", async () => {
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    mockRouter.back.mockImplementationOnce(() => {
+      setTimeout(() => {
+        if (mockGuard.isActive) mockGuard.onBlocked({ data: { action: {} }, repeat: mockLeft });
+        else mockLeft();
+      }, 0);
+    });
+    await renderLoaded();
+
+    await choose("High");
+    await fireEvent.press(saveButton());
+
+    await waitFor(() => expect(mockRouter.back).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(mockLeft.mock.calls.length + alert.mock.calls.length).toBeGreaterThan(0));
+    expect(alert).not.toHaveBeenCalled();
+    expect(mockLeft).toHaveBeenCalledTimes(1);
+  });
+
   it("keeps Save disabled while the title is too short", async () => {
     await renderLoaded();
 
