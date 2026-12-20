@@ -45,7 +45,11 @@ The code explains *what* it does through names, types and small functions. Comme
 
 ## Running locally
 ```bash
-# API (http://localhost:5009)
+# API (http://localhost:5009) and its database, in Docker
+docker compose up -d --build
+
+# or the API from source, with only the database in Docker
+docker compose up -d db
 cd AmpsBackend && dotnet run --project src/Maintenance --launch-profile http
 
 # Mobile app

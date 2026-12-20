@@ -15,5 +15,16 @@ services:
       timeout: 3s
       retries: 10
 
+  api:
+    build: ./AmpsBackend
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Default: Host=db;Port=5432;Database=amps;Username=amps;Password=amps;Gss Encryption Mode=Disable
+    ports:
+      - "5009:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   amps-db:
