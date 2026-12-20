@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetApiV1AuthMeData, GetApiV1AuthMeErrors, GetApiV1AuthMeResponses, PostApiV1AuthLoginData, PostApiV1AuthLoginErrors, PostApiV1AuthLoginResponses } from './types.gen';
+import type { GetApiV1AuthMeData, GetApiV1AuthMeErrors, GetApiV1AuthMeResponses, GetApiV1IssuesData, GetApiV1IssuesErrors, GetApiV1IssuesResponses, PostApiV1AuthLoginData, PostApiV1AuthLoginErrors, PostApiV1AuthLoginResponses, PostApiV1IssuesData, PostApiV1IssuesErrors, PostApiV1IssuesResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -32,4 +32,20 @@ export const getApiV1AuthMe = <ThrowOnError extends boolean = false>(options?: O
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/auth/me',
     ...options
+});
+
+export const getApiV1Issues = <ThrowOnError extends boolean = false>(options?: Options<GetApiV1IssuesData, ThrowOnError>): RequestResult<GetApiV1IssuesResponses, GetApiV1IssuesErrors, ThrowOnError> => (options?.client ?? client).get<GetApiV1IssuesResponses, GetApiV1IssuesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/issues',
+    ...options
+});
+
+export const postApiV1Issues = <ThrowOnError extends boolean = false>(options?: Options<PostApiV1IssuesData, ThrowOnError>): RequestResult<PostApiV1IssuesResponses, PostApiV1IssuesErrors, ThrowOnError> => (options?.client ?? client).post<PostApiV1IssuesResponses, PostApiV1IssuesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/issues',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
 });

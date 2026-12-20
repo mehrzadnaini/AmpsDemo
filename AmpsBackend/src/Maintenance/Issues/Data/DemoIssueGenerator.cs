@@ -74,6 +74,8 @@ internal sealed class DemoIssueGenerator(
         _time = createdAt;
         _issue = new Issue
         {
+            // Built from the backdated time, so id order (the list's sort) matches CreatedAt for demo data.
+            Id = Guid.CreateVersion7(createdAt),
             Title = text.Title,
             Description = text.Description,
             Category = category,

@@ -1,8 +1,10 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Maintenance.Auth;
 using Maintenance.Common;
 using Maintenance.Data;
 using Maintenance.Issues;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 
@@ -14,14 +16,20 @@ var connectionString =
 
 builder
     .Services.AddControllers(options =>
-        options.Conventions.Add(new RoutePrefixConvention("api/v1"))
-    )
+    {
+        options.Conventions.Add(new RoutePrefixConvention("api/v1"));
+        var query = options.ValueProviderFactories.OfType<QueryStringValueProviderFactory>().Single();
+        options.ValueProviderFactories[options.ValueProviderFactories.IndexOf(query)] =
+            new SnakeCaseQueryValueProviderFactory();
+    })
     .AddJsonOptions(options =>
     {
-        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        ConfigureApiJson(options.JsonSerializerOptions);
         // Keeps internal type names and parser details out of 400 responses for malformed JSON.
         options.AllowInputFormatterExceptionMessages = false;
     });
+// ProblemDetails written outside MVC (exception handler, status code pages) use these options.
+builder.Services.ConfigureHttpJsonOptions(options => ConfigureApiJson(options.SerializerOptions));
 builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services.AddNpgsql<AppDbContext>(
@@ -55,6 +63,9 @@ builder.Services.AddSwaggerGen(options =>
     options.SwaggerDoc("v1", new OpenApiInfo { Title = "AMPS API", Version = "v1" });
     options.SupportNonNullableReferenceTypes();
     options.NonNullableReferenceTypesAsRequired();
+    // Lets a referenced object be marked nullable (assigned_to: null); a bare $ref can't carry nullable.
+    options.UseAllOfToExtendReferenceSchemas();
+    options.ParameterFilter<SnakeCaseQueryParameterFilter>();
     options.AddSecurityDefinition(
         "Bearer",
         new OpenApiSecurityScheme
@@ -62,7 +73,7 @@ builder.Services.AddSwaggerGen(options =>
             Type = SecuritySchemeType.Http,
             Scheme = "bearer",
             BearerFormat = "JWT",
-            Description = "Paste the accessToken from POST /api/v1/auth/login.",
+            Description = "Paste the access_token from POST /api/v1/auth/login.",
         }
     );
     options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
@@ -99,3 +110,11 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+static void ConfigureApiJson(JsonSerializerOptions options)
+{
+    options.PropertyNamingPolicy = ApiNaming.Policy;
+    // Also renames ValidationProblemDetails error keys (DeviceId → device_id) to match the request fields.
+    options.DictionaryKeyPolicy = ApiNaming.Policy;
+    options.Converters.Add(new JsonStringEnumConverter());
+}

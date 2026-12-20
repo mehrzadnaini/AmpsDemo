@@ -10,8 +10,8 @@ describe("createHttpAuthApi", () => {
   it("sends the credentials and maps the response to a session", async () => {
     const login = loginReturning({
       data: {
-        accessToken: "jwt",
-        expiresAt: "2026-12-20T05:00:00Z",
+        access_token: "jwt",
+        expires_at: "2026-12-20T05:00:00Z",
         user: { id: 1, name: "Sam", email: "sam@example.com", role: "Technician" },
       },
       error: undefined,

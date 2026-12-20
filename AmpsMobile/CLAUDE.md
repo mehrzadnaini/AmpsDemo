@@ -97,7 +97,7 @@ assets/index.ts          IMAGES: every image the app's code uses, required once 
 - Use `type` for props, API models and unions. Use `interface` only when something needs extending.
 - Model enums as string-literal unions (`type IssueStatus = "Open" | "InProgress" | "Resolved"`), with display labels next to the type in the feature's service (`features/issues/service/`). Only app-wide configuration goes in `src/config/`; UI constants are amps-ui theme tokens.
 - Type route params: `useLocalSearchParams<{ id: string }>()`.
-- App models (`features/*/service/types.ts`) are separate from generated DTO types (`@api`). Services map between them.
+- App models (`features/*/service/types.ts`) are separate from generated DTO types (`@api`). Services map between them. The API is snake_case (`access_token`, `next_cursor`, query `device_id`), the app camelCase, so the mapping is where names change; `ApiError.fieldErrors` keeps the API's snake_case keys (`device_id`), so forms look errors up by those.
 
 ## Components
 - Function components only.

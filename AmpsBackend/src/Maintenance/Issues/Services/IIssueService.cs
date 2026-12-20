@@ -4,6 +4,6 @@ namespace Maintenance.Issues.Services;
 
 public interface IIssueService
 {
-    Task<IssueResponse> CreateAsync(CreateIssueRequest request, int userId, CancellationToken ct);
-    Task<List<IssueResponse>> GetIssueListAsync();
+    Task<IssueResponse> CreateAsync(int userId, CreateIssueRequest request, CancellationToken ct);
+    Task<IssuePageResponse> GetIssueListAsync(GetListQueryFilters filters, CancellationToken ct);
 }

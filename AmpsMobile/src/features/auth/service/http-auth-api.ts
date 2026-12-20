@@ -11,8 +11,8 @@ export type HttpAuthApiDeps = {
 
 function toSession(dto: LoginResponse): AuthSession {
   return {
-    accessToken: dto.accessToken,
-    expiresAt: dto.expiresAt,
+    accessToken: dto.access_token,
+    expiresAt: dto.expires_at,
     user: { id: dto.user.id, name: dto.user.name, email: dto.user.email, role: dto.user.role },
   };
 }

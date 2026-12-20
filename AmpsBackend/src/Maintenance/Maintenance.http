@@ -12,6 +12,6 @@ Content-Type: application/json
 ###
 
 GET {{Maintenance_HostAddress}}/auth/me
-Authorization: Bearer {{login.response.body.accessToken}}
+Authorization: Bearer {{login.response.body.access_token}}
 
 ###
