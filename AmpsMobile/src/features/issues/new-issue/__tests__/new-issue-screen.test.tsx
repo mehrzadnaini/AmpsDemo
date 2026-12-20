@@ -17,10 +17,11 @@ describe("NewIssueScreen", () => {
     expect(mockRouter.push).toHaveBeenCalledWith("/new-issue/manual");
   });
 
-  it("shows the QR code and station record cards as under construction, with no action", async () => {
+  it("shows the QR code, Bluetooth and station record cards as under construction, with no action", async () => {
     await render(<NewIssueScreen />);
 
     expect(screen.getByLabelText(/^Device QR code, under construction\./)).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Bluetooth, under construction\./)).toBeOnTheScreen();
     expect(screen.getByLabelText(/^Station record, under construction\./)).toBeOnTheScreen();
     expect(screen.getAllByRole("button")).toHaveLength(1);
   });
