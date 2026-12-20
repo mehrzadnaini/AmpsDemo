@@ -227,6 +227,11 @@ public class IssueService : IIssueService
         Issue issue =
             await VisibleTo(_context.Issues, userId, role).SingleOrDefaultAsync(i => i.Id == id, ct)
             ?? throw new ApiException(StatusCodes.Status404NotFound, IssueErrorCodes.IssueNotFound);
+        // Today every visible issue is editable too; checked on its own so a wider view never widens who may edit.
+        if (role != UserRole.Admin && issue.ReportedById != userId && issue.AssignedToId != userId)
+        {
+            throw new ApiException(StatusCodes.Status403Forbidden, IssueErrorCodes.EditForbidden);
+        }
         // The version the client last saw: saving compares it with the row's, so an edit based on stale data gets a 409.
         _context.Entry(issue).Property(i => i.Version).OriginalValue = request.Version;
 
