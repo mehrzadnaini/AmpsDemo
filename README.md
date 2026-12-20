@@ -1,5 +1,8 @@
 # Charging Station Maintenance
 
+## End-to-end check (optional)
+With the API, Metro and the app running on an iOS simulator or Android emulator, `cd AmpsMobile && npm run test:e2e` runs the Maestro flows in `AmpsMobile/.maestro/`: list and filters, edit with the discard prompt, the delete reason sheet, and a technician's permissions. They change no data. Needs the [Maestro CLI](https://maestro.dev) (`brew install mobile-dev-inc/tap/maestro`).
+
 ## Next steps
 - **Delta sync for the issue list.** Today the app polls: `GET /issues?direction=newer&cursor=<newest id>` picks up newly created issues, and a refetch on focus or pull-to-refresh reloads the loaded pages, so edits and deletes by other users show up on the next refresh. The next step is a `changedSince` cursor on `(updated_at, id)` that returns created and edited issues plus tombstones for deleted ones, with a small overlap window for clock skew; the app merges by id and applies its filters to the changed rows. Real-time push (SignalR) can come after that.
 - **Client-generated issue ids,** so a create that's retried after a dropped connection can't create a duplicate.

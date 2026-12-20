@@ -1,0 +1,9 @@
+flows:
+  - "flows/*"
+executionOrder:
+  continueOnFailure: false
+  flowsOrder:
+    - 01-admin-list-filters
+    - 02-admin-edit-discard
+    - 03-admin-delete-sheet
+    - 04-technician-permissions

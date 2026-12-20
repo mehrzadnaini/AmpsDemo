@@ -1,0 +1,23 @@
+appId: com.mehrzadnaini.AmpsMobile
+name: 02-admin-edit-discard
+---
+- runFlow:
+    file: ../subflows/sign-in.yaml
+    env: { EMAIL: admin1@amps.dev, PASSWORD: admin1 }
+- runFlow: ../subflows/open-first-issue.yaml
+- tapOn: "Edit"
+- assertVisible: "Edit issue"
+- tapOn:
+    text: "Title"
+    index: -1
+- inputText: " (unsaved)"
+- hideKeyboard
+- tapOn: "Abort"
+- assertVisible: "Discard your changes?"
+- tapOn: "Keep editing"
+- assertVisible: "Edit issue"
+- tapOn: "Back"
+- assertVisible: "Discard your changes?"
+- tapOn: "Discard"
+- assertVisible: "Location"
+- assertNotVisible: ".*\\(unsaved\\).*"

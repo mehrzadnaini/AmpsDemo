@@ -14,6 +14,7 @@ npm start                     # Metro dev server
 npx tsc --noEmit              # type-check
 npm run lint                  # ESLint (eslint.config.js), including the Base* import rule
 npm test                      # Jest (jest.config.js); npm run test:watch while developing
+npm run test:e2e              # Maestro flows in .maestro/ on a running simulator or emulator (see "End-to-end flows")
 npm run api:generate          # regenerate src/api from the running backend (see "API client")
 npx expo-doctor               # dependency/config health
 ```
@@ -276,6 +277,13 @@ src/features/issues/service/       (example; auth/service/ is the existing one)
 
 ## Adding a library
 Install with `npx expo install`. Before adding one, check that it supports the New Architecture and SDK 58, and that it's justified: every dependency is something to explain at the demo. Already set up: react-hook-form + zod (forms and validation), `expo-secure-store` (auth tokens), `expo-symbols` (SF Symbols for `BaseIcon`; native, needs a rebuild), jest-expo + React Native Testing Library (tests), ESLint with eslint-config-expo, `react-native-keyboard-controller` (keyboard handling, behind `BaseScrollView`; needs `react-native-reanimated`, already installed), `@react-native-async-storage/async-storage` (non-secret preferences: the dark-mode choice), `@tanstack/react-query` (server state), `expo-network` (online state for TanStack Query; native, needs a rebuild), `@hey-api/openapi-ts` (dev only: generates `src/api/`; installed with `npm install -D -E`, since it isn't a runtime package `npx expo install` manages).
+
+## End-to-end flows (`.maestro/`)
+Maestro drives the installed dev build on a booted simulator or emulator, with Metro and the API running: `npm run test:e2e` (needs the Maestro CLI: `brew install mobile-dev-inc/tap/maestro`, Java 17+).
+- `flows/` (run in the order `config.yaml` gives): 01 the admin's list and the "My issues" filter, 02 edit and the discard prompt, 03 the delete sheet's reason rules, 04 technician1's Edit/Delete buttons and a hidden issue. `subflows/` holds the sign-in and "open the first issue" steps.
+- **They change no data:** 02 discards its edit and 03 cancels the delete, so they can run against any database.
+- **No fixed ids or titles:** the admin flows open the first issue in the list (a row's accessibility label is its whole summary, matched as a regex). Flow 04's `scripts/find-technician-issues.js` asks the API (read-only, `API_URL`, default `http://localhost:5009`, from the host) for an issue assigned to technician1 but reported by someone else, and one technician1 can't see.
+- A field's label and its input share the same accessibility text, so tap fields with `index: -1` (the input).
 
 ## Before calling a change done
 - `npx tsc --noEmit`, `npm run lint` and `npm test` pass.

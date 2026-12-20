@@ -1,0 +1,33 @@
+appId: com.mehrzadnaini.AmpsMobile
+name: 03-admin-delete-sheet
+---
+# Ends with Cancel, so nothing is deleted.
+- runFlow:
+    file: ../subflows/sign-in.yaml
+    env: { EMAIL: admin1@amps.dev, PASSWORD: admin1 }
+- runFlow: ../subflows/open-first-issue.yaml
+- tapOn: "Delete"
+- assertVisible: "Delete issue"
+- assertVisible:
+    text: "Delete"
+    index: -1
+    enabled: false
+- tapOn: "Choose a reason"
+- tapOn: "Other"
+- assertVisible: "Note"
+- assertVisible:
+    text: "Delete"
+    index: -1
+    enabled: false
+- tapOn:
+    text: "Note"
+    index: -1
+- inputText: "Checked by Maestro"
+- hideKeyboard
+- assertVisible:
+    text: "Delete"
+    index: -1
+    enabled: true
+- tapOn: "Cancel"
+- assertNotVisible: "Delete issue"
+- assertVisible: "Location"

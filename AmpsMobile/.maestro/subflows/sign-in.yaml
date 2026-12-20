@@ -1,0 +1,31 @@
+appId: com.mehrzadnaini.AmpsMobile
+---
+- launchApp:
+    stopApp: true
+- runFlow:
+    when:
+      visible: "Settings"
+    commands:
+      - tapOn: "Settings"
+      - tapOn: "Sign out"
+- extendedWaitUntil:
+    visible: "Email"
+    timeout: 15000
+# index -1: the input, not the label above it, which has the same text
+- tapOn:
+    text: "Email"
+    index: -1
+- eraseText: 60
+- inputText: ${EMAIL}
+- tapOn:
+    text: "Password"
+    index: -1
+- eraseText: 60
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    text: "Sign in"
+    index: -1
+- extendedWaitUntil:
+    visible: "Filters"
+    timeout: 15000

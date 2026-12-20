@@ -1,0 +1,15 @@
+appId: com.mehrzadnaini.AmpsMobile
+name: 01-admin-list-filters
+---
+- runFlow:
+    file: ../subflows/sign-in.yaml
+    env: { EMAIL: admin1@amps.dev, PASSWORD: admin1 }
+- assertVisible: ".* severity\\. Logged .*"
+- tapOn: "Filters"
+- assertVisible: "My issues"
+- tapOn: "Assigned to me"
+- tapOn: "Apply"
+- assertVisible: "Remove my issues filter: Assigned to me"
+- tapOn: "Clear all filters"
+- assertNotVisible: "Remove my issues filter: Assigned to me"
+- assertVisible: ".* severity\\. Logged .*"

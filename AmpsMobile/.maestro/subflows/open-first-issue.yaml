@@ -1,0 +1,9 @@
+appId: com.mehrzadnaini.AmpsMobile
+---
+# A row's accessibility label is its whole summary: "<title>. <station>. <status>, <severity> severity. Logged <date>."
+- tapOn:
+    text: ".* severity\\. Logged .*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Location"
+    timeout: 10000

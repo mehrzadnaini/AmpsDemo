@@ -1,0 +1,28 @@
+appId: com.mehrzadnaini.AmpsMobile
+name: 04-technician-permissions
+env:
+  API_URL: http://localhost:5009
+---
+- runScript:
+    file: ../scripts/find-technician-issues.js
+- runFlow:
+    file: ../subflows/sign-in.yaml
+    env: { EMAIL: technician1@amps.dev, PASSWORD: technician1 }
+- tapOn: "Filters"
+- tapOn: "Reported by me"
+- tapOn: "Apply"
+- runFlow: ../subflows/open-first-issue.yaml
+- assertVisible: "Edit"
+- assertVisible: "Delete"
+- tapOn: "Back"
+- openLink: ampsmobile://issues/${output.assignedOnlyId}
+- extendedWaitUntil:
+    visible: "Edit"
+    timeout: 10000
+- assertNotVisible: "Delete"
+- tapOn: "Back"
+- openLink: ampsmobile://issues/${output.hiddenId}
+- extendedWaitUntil:
+    visible: "This issue was deleted or doesn't exist."
+    timeout: 10000
+- tapOn: "Back"
