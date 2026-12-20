@@ -67,7 +67,7 @@ public sealed class IssueServiceTests(PostgresFixture database) : IAsyncLifetime
     {
         var created = await CreateAsync(_technicianId, "  Cable cut  ");
 
-        var details = await GetAsync(_adminId, UserRole.Admin, created.Id);
+        var details = await GetAsync(created.Id);
         Assert.Equal("Cable cut", details.Issue.Title);
         Assert.Equal(IssueStatus.Open, details.Issue.Status);
         Assert.Equal(_technicianId, details.ReportedBy?.Id);
@@ -87,17 +87,18 @@ public sealed class IssueServiceTests(PostgresFixture database) : IAsyncLifetime
         Assert.Equal(IssueErrorCodes.InvalidDevice, error.Code);
     }
 
-    [Fact]
-    public async Task A_technician_lists_only_the_issues_they_reported_or_are_assigned_to()
+    [Theory]
+    [InlineData(UserRole.Technician)]
+    [InlineData(UserRole.Admin)]
+    public async Task Everyone_lists_every_issue(UserRole role)
     {
-        var reported = await CreateAsync(_technicianId, "Reported by me");
-        var assigned = await CreateAsync(_otherTechnicianId, "Assigned to me");
-        await AssignAsync(assigned.Id, _technicianId);
-        await CreateAsync(_otherTechnicianId, "Someone else's");
+        var userId = role == UserRole.Admin ? _adminId : _technicianId;
+        var mine = await CreateAsync(_technicianId, "Reported by me");
+        var someoneElses = await CreateAsync(_otherTechnicianId, "Someone else's");
 
-        var page = await ListAsync(_technicianId, UserRole.Technician);
+        var page = await ListAsync(userId);
 
-        Assert.Equal([assigned.Id, reported.Id], page.Items.Select(i => i.Id));
+        Assert.Equal([someoneElses.Id, mine.Id], page.Items.Select(i => i.Id));
     }
 
     [Theory]
@@ -111,39 +112,33 @@ public sealed class IssueServiceTests(PostgresFixture database) : IAsyncLifetime
         await AssignAsync(assigned.Id, userId);
         await CreateAsync(_otherTechnicianId, "Someone else's");
 
-        var assignedPage = await ListAsync(userId, role, Filters(scope: IssueListScope.Assigned));
-        var reportedPage = await ListAsync(userId, role, Filters(scope: IssueListScope.Reported));
+        var assignedPage = await ListAsync(userId, Filters(scope: IssueListScope.Assigned));
+        var reportedPage = await ListAsync(userId, Filters(scope: IssueListScope.Reported));
 
         Assert.Equal([assigned.Id], assignedPage.Items.Select(i => i.Id));
         Assert.Equal([reported.Id], reportedPage.Items.Select(i => i.Id));
     }
 
     [Fact]
-    public async Task An_admin_lists_every_issue()
+    public async Task A_technician_can_view_but_not_change_someone_else_s_issue()
     {
-        await CreateAsync(_technicianId, "First");
-        await CreateAsync(_otherTechnicianId, "Second");
+        var someoneElses = await CreateAsync(_otherTechnicianId, "Someone else's");
 
-        var page = await ListAsync(_adminId, UserRole.Admin);
-
-        Assert.Equal(2, page.Items.Count);
-    }
-
-    [Fact]
-    public async Task A_technician_gets_not_found_for_an_issue_they_cannot_see()
-    {
-        var hidden = await CreateAsync(_otherTechnicianId, "Someone else's");
-        var details = await GetAsync(_adminId, UserRole.Admin, hidden.Id);
-
-        await AssertNotFound(() => GetAsync(_technicianId, UserRole.Technician, hidden.Id));
-        await AssertNotFound(() =>
-            WithService(s => s.UpdateAsync(_technicianId, UserRole.Technician, hidden.Id, EditOf(details), Ct))
+        var details = await GetAsync(someoneElses.Id);
+        var editError = await Assert.ThrowsAsync<ApiException>(() =>
+            WithService(s => s.UpdateAsync(_technicianId, UserRole.Technician, someoneElses.Id, EditOf(details), Ct))
         );
-        await AssertNotFound(() =>
+        var deleteError = await Assert.ThrowsAsync<ApiException>(() =>
             WithService(s =>
-                s.DeleteAsync(_technicianId, UserRole.Technician, hidden.Id, new(IssueDeleteReason.Duplicate, null), Ct)
+                s.DeleteAsync(_technicianId, UserRole.Technician, someoneElses.Id, new(IssueDeleteReason.Duplicate, null), Ct)
             )
         );
+
+        Assert.Equal("Someone else's", details.Issue.Title);
+        Assert.Equal(StatusCodes.Status403Forbidden, editError.StatusCode);
+        Assert.Equal(IssueErrorCodes.EditForbidden, editError.Code);
+        Assert.Equal(StatusCodes.Status403Forbidden, deleteError.StatusCode);
+        Assert.Equal(IssueErrorCodes.DeleteForbidden, deleteError.Code);
     }
 
     [Fact]
@@ -151,7 +146,7 @@ public sealed class IssueServiceTests(PostgresFixture database) : IAsyncLifetime
     {
         var issue = await CreateAsync(_otherTechnicianId, "Assigned to me");
         await AssignAsync(issue.Id, _technicianId);
-        var details = await GetAsync(_technicianId, UserRole.Technician, issue.Id);
+        var details = await GetAsync(issue.Id);
 
         var saved = await WithService(s =>
             s.UpdateAsync(
@@ -177,7 +172,7 @@ public sealed class IssueServiceTests(PostgresFixture database) : IAsyncLifetime
     public async Task Update_records_the_changes_and_sets_the_resolution_time()
     {
         var issue = await CreateAsync(_technicianId, "Cable cut");
-        var details = await GetAsync(_technicianId, UserRole.Technician, issue.Id);
+        var details = await GetAsync(issue.Id);
         _clock.Advance(TimeSpan.FromHours(1));
 
         var saved = await WithService(s =>
@@ -211,7 +206,7 @@ public sealed class IssueServiceTests(PostgresFixture database) : IAsyncLifetime
     public async Task Update_with_a_stale_version_is_a_conflict()
     {
         var issue = await CreateAsync(_technicianId, "Cable cut");
-        var stale = EditOf(await GetAsync(_technicianId, UserRole.Technician, issue.Id));
+        var stale = EditOf(await GetAsync(issue.Id));
         await WithService(s =>
             s.UpdateAsync(_technicianId, UserRole.Technician, issue.Id, stale with { Title = "First save" }, Ct)
         );
@@ -227,7 +222,7 @@ public sealed class IssueServiceTests(PostgresFixture database) : IAsyncLifetime
     public async Task Update_rejects_an_unknown_assignee()
     {
         var issue = await CreateAsync(_technicianId, "Cable cut");
-        var details = await GetAsync(_technicianId, UserRole.Technician, issue.Id);
+        var details = await GetAsync(issue.Id);
 
         var error = await Assert.ThrowsAsync<ApiException>(() =>
             WithService(s =>
@@ -249,7 +244,7 @@ public sealed class IssueServiceTests(PostgresFixture database) : IAsyncLifetime
     {
         var issue = await CreateAsync(_otherTechnicianId, "Assigned to me");
         await AssignAsync(issue.Id, _technicianId);
-        var details = await GetAsync(_technicianId, UserRole.Technician, issue.Id);
+        var details = await GetAsync(issue.Id);
 
         var saved = await WithService(s =>
             s.UpdateAsync(
@@ -262,7 +257,6 @@ public sealed class IssueServiceTests(PostgresFixture database) : IAsyncLifetime
         );
 
         Assert.Equal(_adminId, saved.Issue.AssignedTo?.Id);
-        await AssertNotFound(() => GetAsync(_technicianId, UserRole.Technician, issue.Id));
     }
 
     [Fact]
@@ -280,8 +274,8 @@ public sealed class IssueServiceTests(PostgresFixture database) : IAsyncLifetime
             )
         );
 
-        Assert.Empty((await ListAsync(_adminId, UserRole.Admin)).Items);
-        await AssertNotFound(() => GetAsync(_adminId, UserRole.Admin, issue.Id));
+        Assert.Empty((await ListAsync(_adminId)).Items);
+        await AssertNotFound(() => GetAsync(issue.Id));
         await using var context = NewContext();
         var stored = await context.Issues.IgnoreQueryFilters().SingleAsync(i => i.Id == issue.Id, Ct);
         Assert.Equal(_technicianId, stored.DeletedById);
@@ -317,7 +311,7 @@ public sealed class IssueServiceTests(PostgresFixture database) : IAsyncLifetime
             s.DeleteAsync(_adminId, UserRole.Admin, issue.Id, new(IssueDeleteReason.TestEntry, null), Ct)
         );
 
-        Assert.Empty((await ListAsync(_adminId, UserRole.Admin)).Items);
+        Assert.Empty((await ListAsync(_adminId)).Items);
     }
 
     [Fact]
@@ -327,13 +321,9 @@ public sealed class IssueServiceTests(PostgresFixture database) : IAsyncLifetime
         var newer = await CreateAsync(_technicianId, "Cable cut at bay 2");
         await CreateAsync(_technicianId, "Screen flickers");
 
-        var first = await ListAsync(_technicianId, UserRole.Technician, Filters(search: "cable", limit: 1));
-        var second = await ListAsync(
-            _technicianId,
-            UserRole.Technician,
-            Filters(search: "cable", limit: 1, cursor: first.NextCursor)
-        );
-        var resolved = await ListAsync(_technicianId, UserRole.Technician, Filters(status: IssueStatus.Resolved));
+        var first = await ListAsync(_technicianId, Filters(search: "cable", limit: 1));
+        var second = await ListAsync(_technicianId, Filters(search: "cable", limit: 1, cursor: first.NextCursor));
+        var resolved = await ListAsync(_technicianId, Filters(status: IssueStatus.Resolved));
 
         Assert.Equal([newer.Id], first.Items.Select(i => i.Id));
         Assert.True(first.HasMore);
@@ -365,17 +355,16 @@ public sealed class IssueServiceTests(PostgresFixture database) : IAsyncLifetime
 
     private async Task AssignAsync(Guid issueId, int assigneeId)
     {
-        var details = await GetAsync(_adminId, UserRole.Admin, issueId);
+        var details = await GetAsync(issueId);
         await WithService(s =>
             s.UpdateAsync(_adminId, UserRole.Admin, issueId, EditOf(details) with { AssignedToId = assigneeId }, Ct)
         );
     }
 
-    private Task<IssueDetailsResponse> GetAsync(int userId, UserRole role, Guid id) =>
-        WithService(s => s.GetByIdAsync(userId, role, id, Ct));
+    private Task<IssueDetailsResponse> GetAsync(Guid id) => WithService(s => s.GetByIdAsync(id, Ct));
 
-    private Task<IssuePageResponse> ListAsync(int userId, UserRole role, GetListQueryFilters? filters = null) =>
-        WithService(s => s.GetIssueListAsync(userId, role, filters ?? Filters(), Ct));
+    private Task<IssuePageResponse> ListAsync(int userId, GetListQueryFilters? filters = null) =>
+        WithService(s => s.GetIssueListAsync(userId, filters ?? Filters(), Ct));
 
     private static async Task AssertNotFound(Func<Task> act)
     {

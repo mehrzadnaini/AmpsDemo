@@ -21,8 +21,11 @@ env:
     timeout: 10000
 - assertNotVisible: "Delete"
 - tapOn: "Back"
-- openLink: ampsmobile://issues/${output.hiddenId}
+- openLink: ampsmobile://issues/${output.someoneElsesId}
+# "Reported by" comes with the details, which the Edit and Delete buttons wait for too
 - extendedWaitUntil:
-    visible: "This issue was deleted or doesn't exist."
+    visible: "Reported by: .*"
     timeout: 10000
+- assertNotVisible: "Edit"
+- assertNotVisible: "Delete"
 - tapOn: "Back"

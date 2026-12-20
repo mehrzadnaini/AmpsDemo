@@ -25,12 +25,11 @@ function findIssue(listPath, token, matches) {
 }
 
 const technician = signIn("technician1@amps.dev", "technician1");
-const admin = signIn("admin1@amps.dev", "admin1");
 const technicianId = technician.user.id;
 const isTechnicians = (person) => person != null && person.id === technicianId;
 
 output.assignedOnlyId = findIssue("/issues?scope=Assigned&limit=100", technician.access_token,
   (details) => !isTechnicians(details.reported_by));
 
-output.hiddenId = findIssue("/issues?limit=100", admin.access_token,
+output.someoneElsesId = findIssue("/issues?limit=100", technician.access_token,
   (details) => !isTechnicians(details.reported_by) && !isTechnicians(details.issue.assigned_to));

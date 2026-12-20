@@ -109,7 +109,7 @@ public sealed class IssueEndpointTests(PostgresFixture database) : IAsyncLifetim
     }
 
     [Fact]
-    public async Task The_list_follows_the_role_and_the_snake_case_scope_query()
+    public async Task Everyone_sees_every_issue_and_the_snake_case_scope_query_narrows_it_to_the_user()
     {
         var technician = await SignInAsync(TechnicianEmail);
         var other = await SignInAsync(OtherTechnicianEmail);
@@ -118,24 +118,27 @@ public sealed class IssueEndpointTests(PostgresFixture database) : IAsyncLifetim
         await CreateAsync(other, "Someone else's");
 
         var technicianList = await ListTitlesAsync(technician, "/api/v1/issues");
-        var adminList = await ListTitlesAsync(admin, "/api/v1/issues");
+        var technicianReported = await ListTitlesAsync(technician, "/api/v1/issues?scope=Reported");
         var adminReported = await ListTitlesAsync(admin, "/api/v1/issues?scope=Reported");
 
-        Assert.Equal(["Mine"], technicianList);
-        Assert.Equal(["Someone else's", "Mine"], adminList);
+        Assert.Equal(["Someone else's", "Mine"], technicianList);
+        Assert.Equal(["Mine"], technicianReported);
         Assert.Empty(adminReported);
     }
 
     [Fact]
-    public async Task Another_technician_s_issue_is_a_404_problem()
+    public async Task Editing_another_technician_s_issue_is_a_403_problem()
     {
         var other = await SignInAsync(OtherTechnicianEmail);
         var technician = await SignInAsync(TechnicianEmail);
         var id = await CreateIdAsync(other, "Someone else's");
 
-        var response = await technician.GetAsync($"/api/v1/issues/{id}", Ct);
+        var details = await technician.GetAsync($"/api/v1/issues/{id}", Ct);
+        var version = (await ReadAsync(details)).GetProperty("issue").GetProperty("version").GetUInt32();
+        var response = await UpdateTitleAsync(technician, id, "Not mine to change", version);
 
-        await AssertProblemAsync(response, HttpStatusCode.NotFound, "ISSUE_NOT_FOUND");
+        Assert.Equal(HttpStatusCode.OK, details.StatusCode);
+        await AssertProblemAsync(response, HttpStatusCode.Forbidden, "ISSUE_EDIT_FORBIDDEN");
     }
 
     [Fact]
