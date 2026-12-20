@@ -1,4 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { Alert, type AlertButton } from "react-native";
+
+import type { AuthUser } from "@features/auth";
 
 import { ApiError } from "@utils";
 
@@ -12,6 +15,10 @@ const mockRouter = { back: jest.fn(), push: jest.fn() };
 let mockId = "";
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({ id: mockId }) }));
 
+const REPORTER: AuthUser = { id: 2, name: "Technician 1", email: "technician1@amps.dev", role: "Technician" };
+let mockUser: AuthUser | null = REPORTER;
+jest.mock("@features/auth", () => ({ useAuth: () => ({ user: mockUser }) }));
+
 const ISSUE = makeIssue({ title: "Cable cut", status: "Resolved", severity: "Critical", resolvedAt: "2026-12-20T12:00:00Z" });
 const DETAILS: IssueDetails = {
   issue: ISSUE,
@@ -24,9 +31,9 @@ const DETAILS: IssueDetails = {
   ],
 };
 
-async function renderScreen(get: jest.Mock, { listed = false } = {}) {
+async function renderScreen(get: jest.Mock, { listed = false, remove = jest.fn(async () => undefined) } = {}) {
   mockId = ISSUE.id;
-  configureIssues({ api: createFakeApi({ get }) });
+  configureIssues({ api: createFakeApi({ get, delete: remove }) });
   const queryClient = createTestQueryClient();
   if (listed) queryClient.setQueryData<IssueListData>(issueKeys.list({}), { pages: [makePage([ISSUE])], pageParams: [null] });
   const Wrapper = wrapperFor(queryClient);
@@ -38,7 +45,11 @@ async function renderScreen(get: jest.Mock, { listed = false } = {}) {
 }
 
 describe("IssueDetailsScreen", () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.restoreAllMocks();
+    jest.clearAllMocks();
+    mockUser = REPORTER;
+  });
 
   it("shows the listed issue at once and its details once they load", async () => {
     let resolve: (details: IssueDetails) => void = () => {};
@@ -138,5 +149,68 @@ describe("IssueDetailsScreen", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Edit" }));
 
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/issues/[id]/edit", params: { id: ISSUE.id } });
+  });
+
+  describe("deleting", () => {
+    const pressAlertButton = (text: string) => {
+      jest.spyOn(Alert, "alert").mockImplementationOnce((_title, _message, buttons?: AlertButton[]) => {
+        buttons?.find((button) => button.text === text)?.onPress?.();
+      });
+    };
+
+    it.each([
+      ["the reporter", REPORTER],
+      ["an admin", { ...REPORTER, id: 9, role: "Admin" as const }],
+    ])("offers Delete to %s", async (_who, user) => {
+      mockUser = user;
+      await renderScreen(jest.fn(async () => DETAILS));
+
+      expect(await screen.findByRole("button", { name: "Delete" })).toBeOnTheScreen();
+    });
+
+    it.each([
+      ["another technician", { ...DETAILS }, { ...REPORTER, id: 3 }],
+      ["a technician, when monitoring raised the issue", { ...DETAILS, reportedBy: null }, REPORTER],
+    ])("hides Delete from %s", async (_who, details, user) => {
+      mockUser = user;
+      await renderScreen(jest.fn(async () => details));
+
+      await screen.findByRole("button", { name: "Edit" });
+      expect(screen.queryByRole("button", { name: "Delete" })).not.toBeOnTheScreen();
+    });
+
+    it("asks before deleting and goes back once it's deleted", async () => {
+      const remove = jest.fn(async () => undefined);
+      await renderScreen(jest.fn(async () => DETAILS), { remove });
+      pressAlertButton("Delete");
+
+      await fireEvent.press(await screen.findByRole("button", { name: "Delete" }));
+
+      expect(Alert.alert).toHaveBeenCalledWith("Delete this issue?", expect.any(String), expect.any(Array));
+      await waitFor(() => expect(mockRouter.back).toHaveBeenCalledTimes(1));
+      expect(remove).toHaveBeenCalledWith(ISSUE.id);
+    });
+
+    it("keeps the issue when the delete is canceled", async () => {
+      const remove = jest.fn(async () => undefined);
+      await renderScreen(jest.fn(async () => DETAILS), { remove });
+      pressAlertButton("Cancel");
+
+      await fireEvent.press(await screen.findByRole("button", { name: "Delete" }));
+
+      expect(remove).not.toHaveBeenCalled();
+      expect(mockRouter.back).not.toHaveBeenCalled();
+    });
+
+    it("stays on the issue and says why when the delete fails", async () => {
+      const remove = jest.fn().mockRejectedValue(new ApiError("forbidden"));
+      await renderScreen(jest.fn(async () => DETAILS), { remove });
+      pressAlertButton("Delete");
+
+      await fireEvent.press(await screen.findByRole("button", { name: "Delete" }));
+
+      await waitFor(() => expect(Alert.alert).toHaveBeenLastCalledWith("Couldn't delete the issue", new ApiError("forbidden").message));
+      expect(mockRouter.back).not.toHaveBeenCalled();
+    });
   });
 });

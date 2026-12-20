@@ -36,7 +36,7 @@ function makeIssue(id: string, overrides: Partial<Issue> = {}): Issue {
 }
 
 async function renderScreen(list: IssuesApi["list"]) {
-  const api = { list: jest.fn(list), get: jest.fn(), update: jest.fn(), create: jest.fn() };
+  const api = { list: jest.fn(list), get: jest.fn(), update: jest.fn(), create: jest.fn(), delete: jest.fn() };
   configureIssues({ api });
   configureStations({ api: createMockStationsApi() });
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });

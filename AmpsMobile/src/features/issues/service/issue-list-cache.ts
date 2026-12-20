@@ -54,3 +54,8 @@ export function replaceIssue(data: IssueListData, issue: Issue, belongs: boolean
     })),
   };
 }
+
+export function removeIssue(data: IssueListData, id: string): IssueListData {
+  if (!data.pages.some((page) => page.issues.some((issue) => issue.id === id))) return data;
+  return { ...data, pages: data.pages.map((page) => ({ ...page, issues: page.issues.filter((issue) => issue.id !== id) })) };
+}

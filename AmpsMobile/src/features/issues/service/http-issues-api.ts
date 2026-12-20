@@ -1,4 +1,5 @@
 import {
+  deleteApiV1IssuesById,
   getApiV1Issues,
   getApiV1IssuesById,
   postApiV1Issues,
@@ -17,6 +18,7 @@ export type HttpIssuesApiDeps = {
   get?: typeof getApiV1IssuesById;
   update?: typeof putApiV1IssuesById;
   create?: typeof postApiV1Issues;
+  remove?: typeof deleteApiV1IssuesById;
 };
 
 const DIRECTIONS = { older: "Older", newer: "Newer" } as const;
@@ -87,6 +89,7 @@ export function createHttpIssuesApi({
   get = getApiV1IssuesById,
   update = putApiV1IssuesById,
   create = postApiV1Issues,
+  remove = deleteApiV1IssuesById,
 }: HttpIssuesApiDeps = {}): IssuesApi {
   return {
     async get(id) {
@@ -126,6 +129,9 @@ export function createHttpIssuesApi({
         }),
       );
       return toIssue(created);
+    },
+    async delete(id) {
+      unwrap(await remove({ path: { id } }));
     },
   };
 }

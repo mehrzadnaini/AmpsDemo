@@ -151,4 +151,5 @@ export type IssuesApi = {
   get(id: string): Promise<IssueDetails>;
   update(id: string, update: IssueUpdate): Promise<IssueDetails>;
   create(issue: NewIssue): Promise<Issue>;
+  delete(id: string): Promise<void>;
 };

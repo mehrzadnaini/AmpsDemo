@@ -335,3 +335,38 @@ export type PutApiV1IssuesByIdResponses = {
 };
 
 export type PutApiV1IssuesByIdResponse = PutApiV1IssuesByIdResponses[keyof PutApiV1IssuesByIdResponses];
+
+export type DeleteApiV1IssuesByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/issues/{id}';
+};
+
+export type DeleteApiV1IssuesByIdErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type DeleteApiV1IssuesByIdError = DeleteApiV1IssuesByIdErrors[keyof DeleteApiV1IssuesByIdErrors];
+
+export type DeleteApiV1IssuesByIdResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteApiV1IssuesByIdResponse = DeleteApiV1IssuesByIdResponses[keyof DeleteApiV1IssuesByIdResponses];

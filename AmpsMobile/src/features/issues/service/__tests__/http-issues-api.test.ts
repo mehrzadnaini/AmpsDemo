@@ -203,4 +203,23 @@ describe("createHttpIssuesApi", () => {
     });
     expect(saved).toMatchObject({ issue: { status: "Resolved" }, resolutionNote: "Done" });
   });
+
+  it("deletes an issue by id", async () => {
+    const remove = succeeding(undefined);
+
+    await createHttpIssuesApi({ remove: remove as never }).delete(DTO.id);
+
+    expect(remove).toHaveBeenCalledWith({ path: { id: DTO.id } });
+  });
+
+  it("throws a forbidden ApiError when the user may not delete the issue", async () => {
+    const remove = jest.fn(async () => ({
+      data: undefined,
+      error: { title: "ISSUE_DELETE_FORBIDDEN" },
+      request: {} as Request,
+      response: { status: 403 } as Response,
+    }));
+
+    await expect(createHttpIssuesApi({ remove: remove as never }).delete(DTO.id)).rejects.toMatchObject({ kind: "forbidden" });
+  });
 });

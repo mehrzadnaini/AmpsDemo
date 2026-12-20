@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { ReactNode } from "react";
-import { StyleSheet } from "react-native";
+import { Alert, StyleSheet } from "react-native";
 
 import {
   BaseButton,
@@ -13,6 +13,7 @@ import {
   SEPARATOR_WIDTH,
   useTheme,
 } from "@amps-ui";
+import { useAuth } from "@features/auth";
 import { CITY_LABELS, DEVICE_MODEL_LABELS } from "@features/stations";
 import { ApiError, formatDateTime } from "@utils";
 
@@ -20,14 +21,17 @@ import { SeverityBadge, StatusBadge } from "../issue-badges";
 import {
   ISSUE_CATEGORY_LABELS,
   ISSUE_SOURCE_LABELS,
+  useDeleteIssue,
   useIssueDetails,
 } from "../service";
+import { canDeleteIssue } from "./can-delete-issue";
 import { DetailCard } from "./detail-card";
 import { DetailRow } from "./detail-row";
 import { IssueHistory } from "./issue-history";
 
 const BACK_ICON = { ios: "chevron.left", android: "arrow_back" } as const;
 const EDIT_ICON = { ios: "pencil", android: "edit" } as const;
+const DELETE_ICON = { ios: "trash", android: "delete" } as const;
 
 const eventCount = (count: number) =>
   count === 1 ? "1 event" : `${count} events`;
@@ -38,6 +42,29 @@ export function IssueDetailsScreen() {
   const { colors } = useTheme();
   const { issue, details, isLoading, error, refresh } = useIssueDetails(id);
   const isNotFound = error instanceof ApiError && error.kind === "notFound";
+  const { user } = useAuth();
+  const deleteIssue = useDeleteIssue(id);
+  const canDelete = !!details && !!user && canDeleteIssue(user, details);
+
+  const confirmDelete = () =>
+    Alert.alert(
+      "Delete this issue?",
+      "It will be removed from the issue list for everyone.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: () =>
+            deleteIssue.mutate(undefined, {
+              onSuccess: () => router.back(),
+              onError: (deleteError) =>
+                Alert.alert("Couldn't delete the issue", deleteError.message),
+            }),
+        },
+      ],
+    );
+
   const detailsState = (content: ReactNode) =>
     details ? (
       content
@@ -193,6 +220,16 @@ export function IssueDetailsScreen() {
           background="background"
           style={[styles.actions, { borderColor: colors.separator }]}
         >
+          {canDelete && (
+            <BaseButton
+              title="Delete"
+              variant="danger"
+              icon={DELETE_ICON}
+              loading={deleteIssue.isPending}
+              onPress={confirmDelete}
+              style={styles.action}
+            />
+          )}
           <BaseButton
             title="Edit"
             variant="secondary"

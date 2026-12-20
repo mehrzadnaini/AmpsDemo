@@ -20,6 +20,7 @@ export type {
   NewIssue,
 } from "./types";
 export { useCreateIssue } from "./use-create-issue";
+export { useDeleteIssue } from "./use-delete-issue";
 export { useIssueDetails } from "./use-issue-details";
 export type { UseIssueDetailsResult } from "./use-issue-details";
 export { useIssueList } from "./use-issue-list";

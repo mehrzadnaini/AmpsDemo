@@ -1,5 +1,5 @@
 import { issueKeys } from "../issue-keys";
-import { findCachedIssue, matchesFilters, newestIssueId, prependIssues, replaceIssue, type IssueListData } from "../issue-list-cache";
+import { findCachedIssue, matchesFilters, newestIssueId, prependIssues, removeIssue, replaceIssue, type IssueListData } from "../issue-list-cache";
 import { createTestQueryClient, makeIssue, makePage } from "./test-helpers";
 
 function listOf(...pages: ReturnType<typeof makePage>[]): IssueListData {
@@ -105,5 +105,18 @@ describe("replaceIssue", () => {
     const without: IssueListData = { pages: [makePage([other])], pageParams: [null] };
 
     expect(replaceIssue(without, saved, true)).toBe(without);
+  });
+});
+
+describe("removeIssue", () => {
+  const [kept, deleted] = [makeIssue(), makeIssue()];
+  const data: IssueListData = { pages: [makePage([kept]), makePage([deleted])], pageParams: [null, "x"] };
+
+  it("takes the issue out of whichever page has it", () => {
+    expect(removeIssue(data, deleted.id).pages.flatMap((page) => page.issues)).toEqual([kept]);
+  });
+
+  it("returns the same data when the list doesn't have it", () => {
+    expect(removeIssue(data, makeIssue().id)).toBe(data);
   });
 });
