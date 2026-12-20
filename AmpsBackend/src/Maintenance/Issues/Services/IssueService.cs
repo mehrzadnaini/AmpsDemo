@@ -168,6 +168,14 @@ public class IssueService : IIssueService
         {
             query = query.Where(i => i.Status == status);
         }
+        if (filters.City is { } city)
+        {
+            query = query.Where(i => i.Device!.Station!.City == city);
+        }
+        if (filters.StationId is { } stationId)
+        {
+            query = query.Where(i => i.Device!.StationId == stationId);
+        }
         if (filters.DeviceId is { } deviceId)
         {
             query = query.Where(i => i.DeviceId == deviceId);

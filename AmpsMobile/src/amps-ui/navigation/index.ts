@@ -1,1 +1,1 @@
-export * from "./drawer-navigator";
+export * from "./tab-navigator";

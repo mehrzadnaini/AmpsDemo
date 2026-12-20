@@ -17,6 +17,11 @@ const WRAPPED_RN_PRIMITIVES = [
   "ImageBackground",
   "Switch",
   "SafeAreaView",
+  "Modal",
+  "ActivityIndicator",
+  "FlatList",
+  "SectionList",
+  "RefreshControl",
 ];
 
 const WRAPPED_PACKAGES = [
@@ -27,8 +32,14 @@ const WRAPPED_PACKAGES = [
     message: "Use BaseScrollView from @amps-ui instead. Only src/app/_layout.tsx mounts KeyboardProvider.",
   },
   {
-    name: "expo-router/drawer",
-    message: "Use DrawerNavigator from @amps-ui/navigation instead.",
+    name: "expo-router/native-tabs",
+    message: "Use TabNavigator from @amps-ui/navigation instead.",
+  },
+  { name: "expo-symbols", message: "Use BaseIcon from @amps-ui instead." },
+  { name: "expo-status-bar", message: "Use BaseStatusBar from @amps-ui instead; it's mounted once in src/app/_layout.tsx." },
+  {
+    name: "react-native-screens/experimental",
+    message: "Use BaseScreen from @amps-ui instead.",
   },
   {
     name: "react-native-gesture-handler",

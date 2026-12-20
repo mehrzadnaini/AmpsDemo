@@ -1,10 +1,11 @@
-import { DrawerNavigator } from "@amps-ui/navigation";
-import { AppDrawerFooter, AppDrawerHeader } from "@features";
+import { TabNavigator, type TabNavigatorTab } from "@amps-ui/navigation";
+
+const TABS: readonly TabNavigatorTab[] = [
+  { name: "index", title: "Issues", icon: { ios: "exclamationmark.triangle", android: "warning" } },
+  { name: "new-issue", title: "New issue", icon: { ios: "plus.circle", android: "add_circle" } },
+  { name: "settings", title: "Settings", icon: { ios: "gearshape", android: "settings" } },
+];
 
 export default function AppLayout() {
-  return (
-    <DrawerNavigator header={<AppDrawerHeader />} footer={<AppDrawerFooter />}>
-      <DrawerNavigator.Screen name="index" options={{ title: "Dashboard", drawerLabel: "Dashboard" }} />
-    </DrawerNavigator>
-  );
+  return <TabNavigator tabs={TABS} />;
 }

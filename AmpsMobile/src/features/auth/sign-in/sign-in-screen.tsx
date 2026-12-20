@@ -34,7 +34,7 @@ export function SignInScreen() {
     setIsSubmitting(true);
     try {
       await signIn({ email: email.trim(), password });
-      // On success the route guard swaps this screen for the dashboard, so no state update here.
+      // On success the route guard swaps this screen for the issue list, so no state update here.
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Sign-in failed. Try again.",

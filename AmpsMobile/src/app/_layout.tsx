@@ -5,12 +5,17 @@ import { StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
+import { BaseStatusBar } from "@amps-ui";
 import { connectQueryToDevice, queryClient } from "@config";
 import {
   configureAppearance,
   configureAuth,
+  configureIssues,
+  configureStations,
   createAsyncAppearanceStorage,
   createHttpAuthApi,
+  createHttpIssuesApi,
+  createMockStationsApi,
   createSecureSessionStorage,
   OfflineBanner,
 } from "@features";
@@ -30,6 +35,8 @@ authStore.subscribe(() => {
 });
 connectQueryToDevice();
 configureAppearance({ storage: createAsyncAppearanceStorage() });
+configureIssues({ api: createHttpIssuesApi() });
+configureStations({ api: createMockStationsApi() });
 
 export default function RootLayout() {
   const navigationTheme = useNavigationTheme();
@@ -41,6 +48,7 @@ export default function RootLayout() {
           <ThemeProvider value={navigationTheme}>
             <RootNavigator />
             <OfflineBanner />
+            <BaseStatusBar />
           </ThemeProvider>
         </QueryClientProvider>
       </KeyboardProvider>

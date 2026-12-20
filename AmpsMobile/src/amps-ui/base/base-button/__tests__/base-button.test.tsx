@@ -68,4 +68,13 @@ describe("BaseButton", () => {
 
     expect(screen.getByRole("button", { name: "Delete issue 42" })).toBeOnTheScreen();
   });
+
+  it("shows an icon before the title, in the title's colour", async () => {
+    await render(<BaseButton title="Filters" variant="secondary" icon={{ ios: "line.3.horizontal.decrease", android: "filter_list" }} />);
+
+    const icon = screen.getByTestId("base-button-icon", { includeHiddenElements: true });
+    expect(icon).toHaveProp("name", { ios: "line.3.horizontal.decrease", android: "filter_list" });
+    expect(icon).toHaveProp("tintColor", COLORS.light.text);
+    expect(screen.getByRole("button", { name: "Filters" })).toBeOnTheScreen();
+  });
 });

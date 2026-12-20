@@ -1,1 +1,1 @@
-export { DashboardScreen as default } from "@features";
+export { IssueListScreen as default } from "@features";

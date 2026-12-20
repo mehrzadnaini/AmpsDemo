@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Maintenance.Devices.Models;
 using Maintenance.Issues.Models;
 
 namespace Maintenance.Issues.DTOs;
@@ -9,6 +10,8 @@ public sealed record GetListQueryFilters(
     [EnumDataType(typeof(IssueSeverity))] IssueSeverity? Severity,
     [EnumDataType(typeof(IssueSource))] IssueSource? Source,
     [EnumDataType(typeof(IssueStatus))] IssueStatus? Status,
+    [EnumDataType(typeof(City))] City? City,
+    int? StationId,
     int? DeviceId,
     [StringLength(100)] string? Search,
     Guid? Cursor,

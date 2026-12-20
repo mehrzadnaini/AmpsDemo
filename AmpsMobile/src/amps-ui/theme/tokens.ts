@@ -6,10 +6,19 @@ const lightColors = {
   text: "#111111",
   textMuted: "#6B6B70",
   border: "#E2E2E5",
+  separator: "#C7C7CC",
   primary: "#111111",
   onPrimary: "#FFFFFF",
   danger: "#C62828",
   onDanger: "#FFFFFF",
+  infoSoft: "#E3F0FF",
+  onInfoSoft: "#0B4A8F",
+  warningSoft: "#FFF1D6",
+  onWarningSoft: "#8A5300",
+  dangerSoft: "#FDE4E4",
+  onDangerSoft: "#A31515",
+  successSoft: "#E3F5E8",
+  onSuccessSoft: "#1B6B32",
 };
 
 export type ThemeColors = typeof lightColors;
@@ -21,10 +30,19 @@ const darkColors: ThemeColors = {
   text: "#F5F5F5",
   textMuted: "#A1A1A6",
   border: "#2C2C2E",
+  separator: "#48484A",
   primary: "#FFFFFF",
   onPrimary: "#000000",
   danger: "#EF5350",
   onDanger: "#FFFFFF",
+  infoSoft: "#0E2A47",
+  onInfoSoft: "#9CCBFF",
+  warningSoft: "#3D2A05",
+  onWarningSoft: "#FFCC70",
+  dangerSoft: "#4A1414",
+  onDangerSoft: "#FF9C9C",
+  successSoft: "#0F3319",
+  onSuccessSoft: "#8FE0A6",
 };
 
 export const COLORS = { light: lightColors, dark: darkColors } as const;
@@ -55,6 +73,9 @@ export const TYPOGRAPHY = {
 } as const satisfies Record<string, TextStyle>;
 
 export type TypographyVariant = keyof typeof TYPOGRAPHY;
+
+/** In points. The line that sets a screen's regions apart (toolbar, tab bar); a hairline is too faint for that. */
+export const SEPARATOR_WIDTH = 1;
 
 /** In points (Apple HIG 44pt, Material 48dp). */
 export const MIN_TOUCH_SIZE = 44;

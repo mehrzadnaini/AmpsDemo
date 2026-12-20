@@ -8,3 +8,4 @@
 - **Issue permissions,** e.g. who may delete or reassign an issue.
 - **Restoring deleted issues** (they're soft-deleted already).
 - **Sort options** for the list. It's sorted newest first today, by id.
+- **Stations and devices endpoints.** The issue list filters by city and station, but the app reads the stations from a mock of the backend's seed data (`AmpsMobile/src/features/stations/service/mock/`), with the ids a fresh database gives them. A `GET /stations` (with their devices) replaces the mock with one line in the app's `_layout.tsx`, and makes the ids right for any database. It's also what a device filter and the New issue form need: the API already filters by `device_id`, but the app has no way to pick a device yet.
