@@ -25,6 +25,8 @@ public sealed class IssueConfiguration : IEntityTypeConfiguration<Issue>
                 "ck_issues_deleted",
                 "(deleted_at IS NULL) = (deleted_by_id IS NULL)"
             );
+            // Services trim and validate first; this catches rows written any other way.
+            table.HasCheckConstraint("ck_issues_title_trimmed", "title = btrim(title) AND length(title) >= 2");
         });
 
         builder.HasQueryFilter(i => i.DeletedAt == null);

@@ -106,6 +106,7 @@ namespace Maintenance.Data.Migrations
                     table.CheckConstraint("ck_issues_deleted", "(deleted_at IS NULL) = (deleted_by_id IS NULL)");
                     table.CheckConstraint("ck_issues_reporter", "source = 'AutoDetected' OR reported_by_id IS NOT NULL");
                     table.CheckConstraint("ck_issues_resolved_at", "(status = 'Resolved') = (resolved_at IS NOT NULL)");
+                    table.CheckConstraint("ck_issues_title_trimmed", "title = btrim(title) AND length(title) >= 2");
                     table.ForeignKey(
                         name: "fk_issues_devices_device_id",
                         column: x => x.device_id,

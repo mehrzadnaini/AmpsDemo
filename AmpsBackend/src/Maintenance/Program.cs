@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Maintenance.Auth;
 using Maintenance.Common;
 using Maintenance.Data;
+using Maintenance.Issues;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 
@@ -16,9 +17,13 @@ builder
         options.Conventions.Add(new RoutePrefixConvention("api/v1"))
     )
     .AddJsonOptions(options =>
-        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter())
-    );
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        // Keeps internal type names and parser details out of 400 responses for malformed JSON.
+        options.AllowInputFormatterExceptionMessages = false;
+    });
 builder.Services.AddSingleton(TimeProvider.System);
+
 builder.Services.AddNpgsql<AppDbContext>(
     connectionString,
     optionsAction: options =>
@@ -41,6 +46,9 @@ builder.Services.AddNpgsql<AppDbContext>(
 );
 
 builder.Services.AddAuthFeature();
+builder.Services.AddIssuesFeature();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 
 builder.Services.AddSwaggerGen(options =>
 {
@@ -64,6 +72,10 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
+// Gives empty error responses (e.g. the 401 from JWT authentication) a ProblemDetails body too.
+app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {

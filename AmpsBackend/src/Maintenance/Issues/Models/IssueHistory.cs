@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Maintenance.Issues.Models;
 
-// Append-only: rows are never updated or deleted, so it has OccurredAt instead of AuditableEntity's timestamps.
 [EntityTypeConfiguration(typeof(IssueHistoryConfiguration))]
 public class IssueHistory
 {

@@ -14,7 +14,6 @@ public static class DemoDataSeeder
         await DemoUserSeeder.SeedAsync(context, ct);
         await DemoStationSeeder.SeedAsync(context, ct);
         await DemoDeviceSeeder.SeedAsync(context, ct);
-        // EF calls seeding from its options callback, outside dependency injection, so the app's TimeProvider isn't reachable here.
         await DemoIssueSeeder.SeedAsync(context, TimeProvider.System, ct);
     }
 }
