@@ -50,6 +50,16 @@ export const postApiV1Issues = <ThrowOnError extends boolean = false>(options?: 
     }
 });
 
+export const deleteApiV1IssuesById = <ThrowOnError extends boolean = false>(options: Options<DeleteApiV1IssuesByIdData, ThrowOnError>): RequestResult<DeleteApiV1IssuesByIdResponses, DeleteApiV1IssuesByIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteApiV1IssuesByIdResponses, DeleteApiV1IssuesByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/issues/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
 export const getApiV1IssuesById = <ThrowOnError extends boolean = false>(options: Options<GetApiV1IssuesByIdData, ThrowOnError>): RequestResult<GetApiV1IssuesByIdResponses, GetApiV1IssuesByIdErrors, ThrowOnError> => (options.client ?? client).get<GetApiV1IssuesByIdResponses, GetApiV1IssuesByIdErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/issues/{id}',
@@ -64,10 +74,4 @@ export const putApiV1IssuesById = <ThrowOnError extends boolean = false>(options
         'Content-Type': 'application/json',
         ...options.headers
     }
-});
-
-export const deleteApiV1IssuesById = <ThrowOnError extends boolean = false>(options: Options<DeleteApiV1IssuesByIdData, ThrowOnError>): RequestResult<DeleteApiV1IssuesByIdResponses, DeleteApiV1IssuesByIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteApiV1IssuesByIdResponses, DeleteApiV1IssuesByIdErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/issues/{id}',
-    ...options
 });

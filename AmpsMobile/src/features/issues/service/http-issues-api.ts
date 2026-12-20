@@ -130,8 +130,8 @@ export function createHttpIssuesApi({
       );
       return toIssue(created);
     },
-    async delete(id) {
-      unwrap(await remove({ path: { id } }));
+    async delete(id, { reason, note }) {
+      unwrap(await remove({ path: { id }, body: { reason, note } }));
     },
   };
 }

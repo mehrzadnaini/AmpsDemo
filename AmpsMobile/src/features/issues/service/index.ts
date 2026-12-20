@@ -1,10 +1,12 @@
 export { configureIssues } from "./configure-issues";
 export { createHttpIssuesApi } from "./http-issues-api";
-export { ISSUE_CATEGORY_LABELS, ISSUE_SEVERITY_LABELS, ISSUE_SOURCE_LABELS, ISSUE_STATUS_LABELS } from "./types";
+export { ISSUE_CATEGORY_LABELS, ISSUE_DELETE_REASON_LABELS, ISSUE_SEVERITY_LABELS, ISSUE_SOURCE_LABELS, ISSUE_STATUS_LABELS } from "./types";
 export type {
   City,
   DeviceModel,
   Issue,
+  IssueDeleteReason,
+  IssueDeletion,
   IssueDetails,
   IssueFieldChange,
   IssueHistoryEntry,

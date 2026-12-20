@@ -204,12 +204,12 @@ describe("createHttpIssuesApi", () => {
     expect(saved).toMatchObject({ issue: { status: "Resolved" }, resolutionNote: "Done" });
   });
 
-  it("deletes an issue by id", async () => {
+  it("deletes an issue by id, sending the reason and note", async () => {
     const remove = succeeding(undefined);
 
-    await createHttpIssuesApi({ remove: remove as never }).delete(DTO.id);
+    await createHttpIssuesApi({ remove: remove as never }).delete(DTO.id, { reason: "Duplicate", note: "Same as STO-001's" });
 
-    expect(remove).toHaveBeenCalledWith({ path: { id: DTO.id } });
+    expect(remove).toHaveBeenCalledWith({ path: { id: DTO.id }, body: { reason: "Duplicate", note: "Same as STO-001's" } });
   });
 
   it("throws a forbidden ApiError when the user may not delete the issue", async () => {
@@ -220,6 +220,6 @@ describe("createHttpIssuesApi", () => {
       response: { status: 403 } as Response,
     }));
 
-    await expect(createHttpIssuesApi({ remove: remove as never }).delete(DTO.id)).rejects.toMatchObject({ kind: "forbidden" });
+    await expect(createHttpIssuesApi({ remove: remove as never }).delete(DTO.id, { reason: "WrongRecord" })).rejects.toMatchObject({ kind: "forbidden" });
   });
 });

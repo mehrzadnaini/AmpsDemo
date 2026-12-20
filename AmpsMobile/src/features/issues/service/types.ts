@@ -10,6 +10,7 @@ export type IssueCategory =
 export type IssueSource = "Inspection" | "CustomerComplaint" | "AutoDetected" | "PeriodicTest" | "AnnualTest";
 export type IssueStatus = "Open" | "InProgress" | "Resolved" | "Canceled";
 export type IssueSeverity = "Low" | "Medium" | "High" | "Critical";
+export type IssueDeleteReason = "InvalidDevice" | "Duplicate" | "WrongRecord" | "FalseAlarm" | "TestEntry" | "Other";
 export type City = "Stockholm" | "Gothenburg" | "Malmo" | "Oslo" | "Copenhagen";
 
 export const ISSUE_STATUS_LABELS: Record<IssueStatus, string> = {
@@ -32,6 +33,15 @@ export const ISSUE_SOURCE_LABELS: Record<IssueSource, string> = {
   AutoDetected: "Auto-detected",
   PeriodicTest: "Periodic test",
   AnnualTest: "Annual test",
+};
+
+export const ISSUE_DELETE_REASON_LABELS: Record<IssueDeleteReason, string> = {
+  InvalidDevice: "Wrong or invalid device",
+  Duplicate: "Duplicate of another issue",
+  WrongRecord: "Wrong record",
+  FalseAlarm: "False alarm, no fault",
+  TestEntry: "Test entry",
+  Other: "Other",
 };
 
 export const ISSUE_CATEGORY_LABELS: Record<IssueCategory, string> = {
@@ -146,10 +156,16 @@ export type IssueUpdate = {
   version: number;
 };
 
+export type IssueDeletion = {
+  reason: IssueDeleteReason;
+  /** Required by the API when the reason is "Other". */
+  note?: string;
+};
+
 export type IssuesApi = {
   list(request: IssueListRequest): Promise<IssuePage>;
   get(id: string): Promise<IssueDetails>;
   update(id: string, update: IssueUpdate): Promise<IssueDetails>;
   create(issue: NewIssue): Promise<Issue>;
-  delete(id: string): Promise<void>;
+  delete(id: string, deletion: IssueDeletion): Promise<void>;
 };

@@ -173,6 +173,16 @@ namespace Maintenance.Data.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("now()");
 
+                    b.Property<string>("DeleteNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("delete_note");
+
+                    b.Property<string>("DeleteReason")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("delete_reason");
+
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("deleted_at");
@@ -276,6 +286,8 @@ namespace Maintenance.Data.Migrations
 
                     b.ToTable("issues", null, t =>
                         {
+                            t.HasCheckConstraint("ck_issues_delete_reason", "(deleted_at IS NULL) = (delete_reason IS NULL)");
+
                             t.HasCheckConstraint("ck_issues_deleted", "(deleted_at IS NULL) = (deleted_by_id IS NULL)");
 
                             t.HasCheckConstraint("ck_issues_reporter", "source = 'AutoDetected' OR reported_by_id IS NOT NULL");

@@ -288,8 +288,25 @@ public class IssueService : IIssueService
         return await GetByIdAsync(id, ct);
     }
 
-    public async Task DeleteAsync(int userId, UserRole role, Guid id, CancellationToken ct)
+    public async Task DeleteAsync(
+        int userId,
+        UserRole role,
+        Guid id,
+        DeleteIssueRequest request,
+        CancellationToken ct
+    )
     {
+        var note = TrimToNull(request.Note);
+        // "Other" says nothing on its own, so it needs the note to explain it.
+        if (request.Reason == IssueDeleteReason.Other && note is null)
+        {
+            throw new ApiException(
+                StatusCodes.Status400BadRequest,
+                IssueErrorCodes.DeleteNoteRequired,
+                nameof(request.Note)
+            );
+        }
+
         Issue issue =
             await _context.Issues.SingleOrDefaultAsync(i => i.Id == id, ct)
             ?? throw new ApiException(StatusCodes.Status404NotFound, IssueErrorCodes.IssueNotFound);
@@ -302,7 +319,24 @@ public class IssueService : IIssueService
         var now = _clock.GetUtcNow();
         issue.DeletedAt = now;
         issue.DeletedById = userId;
-        AddHistory(issue, userId, now, IssueHistoryType.Deleted);
+        issue.DeleteReason = request.Reason;
+        issue.DeleteNote = note;
+        AddHistory(
+            issue,
+            userId,
+            now,
+            IssueHistoryType.Deleted,
+            changes:
+            [
+                new IssueFieldChange
+                {
+                    Field = nameof(Issue.DeleteReason),
+                    OldValue = null,
+                    NewValue = request.Reason.ToString(),
+                },
+            ],
+            note: note
+        );
         await _context.SaveChangesAsync(ct);
     }
 
@@ -313,7 +347,8 @@ public class IssueService : IIssueService
         IssueHistoryType type,
         IssueStatus? fromStatus = null,
         IssueStatus? toStatus = null,
-        List<IssueFieldChange>? changes = null
+        List<IssueFieldChange>? changes = null,
+        string? note = null
     ) =>
         issue.History.Add(
             new IssueHistory
@@ -323,6 +358,7 @@ public class IssueService : IIssueService
                 FromStatus = fromStatus,
                 ToStatus = toStatus,
                 Changes = changes ?? [],
+                Note = note,
                 ChangedById = userId,
                 OccurredAt = now,
             }

@@ -25,6 +25,10 @@ public sealed class IssueConfiguration : IEntityTypeConfiguration<Issue>
                 "ck_issues_deleted",
                 "(deleted_at IS NULL) = (deleted_by_id IS NULL)"
             );
+            table.HasCheckConstraint(
+                "ck_issues_delete_reason",
+                "(deleted_at IS NULL) = (delete_reason IS NULL)"
+            );
             // Services trim and validate first; this catches rows written any other way.
             table.HasCheckConstraint("ck_issues_title_trimmed", "title = btrim(title) AND length(title) >= 2");
         });
@@ -38,6 +42,8 @@ public sealed class IssueConfiguration : IEntityTypeConfiguration<Issue>
         builder.Property(i => i.Source).HasConversion<string>().HasMaxLength(30);
         builder.Property(i => i.Status).HasConversion<string>().HasMaxLength(30);
         builder.Property(i => i.Severity).HasConversion<string>().HasMaxLength(30);
+        builder.Property(i => i.DeleteReason).HasConversion<string>().HasMaxLength(30);
+        builder.Property(i => i.DeleteNote).HasMaxLength(500);
         builder.Property(i => i.Version).IsRowVersion();
 
         builder.HasOne(i => i.Device).WithMany().HasForeignKey(i => i.DeviceId).OnDelete(DeleteBehavior.Restrict);

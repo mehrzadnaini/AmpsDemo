@@ -18,9 +18,9 @@ describe("useDeleteIssue", () => {
     queryClient.setQueryData(issueKeys.list({ status: "Open" }), listOf([deleted]));
 
     const { result } = await renderHook(() => useDeleteIssue(deleted.id), { wrapper: wrapperFor(queryClient) });
-    await act(() => result.current.mutateAsync());
+    await act(() => result.current.mutateAsync({ reason: "Duplicate" }));
 
-    expect(api.delete).toHaveBeenCalledWith(deleted.id);
+    expect(api.delete).toHaveBeenCalledWith(deleted.id, { reason: "Duplicate" });
     expect(queryClient.getQueryData<IssueListData>(issueKeys.list({}))?.pages[0].issues).toEqual([kept]);
     expect(queryClient.getQueryData<IssueListData>(issueKeys.list({ status: "Open" }))?.pages[0].issues).toEqual([]);
   });
@@ -32,7 +32,7 @@ describe("useDeleteIssue", () => {
     queryClient.setQueryData(issueKeys.list({}), listOf([issue]));
 
     const { result } = await renderHook(() => useDeleteIssue(issue.id), { wrapper: wrapperFor(queryClient) });
-    await act(() => result.current.mutateAsync().catch(() => {}));
+    await act(() => result.current.mutateAsync({ reason: "Duplicate" }).catch(() => {}));
 
     expect(queryClient.getQueryData<IssueListData>(issueKeys.list({}))?.pages[0].issues).toEqual([issue]);
   });

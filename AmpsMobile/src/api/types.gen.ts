@@ -22,9 +22,16 @@ export type CurrentUserResponse = {
     role: UserRole;
 };
 
+export type DeleteIssueRequest = {
+    reason: IssueDeleteReason;
+    note?: string | null;
+};
+
 export type DeviceModel = 'Luna' | 'Dawn' | 'DawnProfessional' | 'Aura2';
 
 export type IssueCategory = 'Connector' | 'Cable' | 'Electrical' | 'Connectivity' | 'Authorization' | 'Firmware' | 'PhysicalDamage' | 'Other';
+
+export type IssueDeleteReason = 'InvalidDevice' | 'Duplicate' | 'WrongRecord' | 'FalseAlarm' | 'TestEntry' | 'Other';
 
 export type IssueDetailsResponse = {
     issue: IssueResponse;
@@ -266,6 +273,45 @@ export type PostApiV1IssuesResponses = {
 
 export type PostApiV1IssuesResponse = PostApiV1IssuesResponses[keyof PostApiV1IssuesResponses];
 
+export type DeleteApiV1IssuesByIdData = {
+    body?: DeleteIssueRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/issues/{id}';
+};
+
+export type DeleteApiV1IssuesByIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: ValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type DeleteApiV1IssuesByIdError = DeleteApiV1IssuesByIdErrors[keyof DeleteApiV1IssuesByIdErrors];
+
+export type DeleteApiV1IssuesByIdResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteApiV1IssuesByIdResponse = DeleteApiV1IssuesByIdResponses[keyof DeleteApiV1IssuesByIdResponses];
+
 export type GetApiV1IssuesByIdData = {
     body?: never;
     path: {
@@ -335,38 +381,3 @@ export type PutApiV1IssuesByIdResponses = {
 };
 
 export type PutApiV1IssuesByIdResponse = PutApiV1IssuesByIdResponses[keyof PutApiV1IssuesByIdResponses];
-
-export type DeleteApiV1IssuesByIdData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/api/v1/issues/{id}';
-};
-
-export type DeleteApiV1IssuesByIdErrors = {
-    /**
-     * Unauthorized
-     */
-    401: ProblemDetails;
-    /**
-     * Forbidden
-     */
-    403: ProblemDetails;
-    /**
-     * Not Found
-     */
-    404: ProblemDetails;
-};
-
-export type DeleteApiV1IssuesByIdError = DeleteApiV1IssuesByIdErrors[keyof DeleteApiV1IssuesByIdErrors];
-
-export type DeleteApiV1IssuesByIdResponses = {
-    /**
-     * No Content
-     */
-    204: void;
-};
-
-export type DeleteApiV1IssuesByIdResponse = DeleteApiV1IssuesByIdResponses[keyof DeleteApiV1IssuesByIdResponses];

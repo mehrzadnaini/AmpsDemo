@@ -32,6 +32,8 @@ public class Issue : AuditableEntity
     public DateTimeOffset? DeletedAt { get; set; }
     public int? DeletedById { get; set; }
     public User? DeletedBy { get; set; }
+    public IssueDeleteReason? DeleteReason { get; set; }
+    public string? DeleteNote { get; set; }
 
     public ICollection<IssueHistory> History { get; } = [];
     public uint Version { get; set; }

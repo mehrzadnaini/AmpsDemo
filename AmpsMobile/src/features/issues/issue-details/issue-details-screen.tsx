@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import type { ReactNode } from "react";
-import { Alert, StyleSheet } from "react-native";
+import { type ReactNode, useState } from "react";
+import { StyleSheet } from "react-native";
 
 import {
   BaseButton,
@@ -21,10 +21,12 @@ import { SeverityBadge, StatusBadge } from "../issue-badges";
 import {
   ISSUE_CATEGORY_LABELS,
   ISSUE_SOURCE_LABELS,
+  type IssueDeletion,
   useDeleteIssue,
   useIssueDetails,
 } from "../service";
 import { canDeleteIssue } from "./can-delete-issue";
+import { DeleteIssueModal } from "./delete-issue-modal";
 import { DetailCard } from "./detail-card";
 import { DetailRow } from "./detail-row";
 import { IssueHistory } from "./issue-history";
@@ -46,24 +48,22 @@ export function IssueDetailsScreen() {
   const deleteIssue = useDeleteIssue(id);
   const canDelete = !!details && !!user && canDeleteIssue(user, details);
 
-  const confirmDelete = () =>
-    Alert.alert(
-      "Delete this issue?",
-      "It will be removed from the issue list for everyone.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: () =>
-            deleteIssue.mutate(undefined, {
-              onSuccess: () => router.back(),
-              onError: (deleteError) =>
-                Alert.alert("Couldn't delete the issue", deleteError.message),
-            }),
-        },
-      ],
-    );
+  const [isDeleteOpen, setDeleteOpen] = useState(false);
+  const [deleteSession, setDeleteSession] = useState(0);
+
+  const openDelete = () => {
+    deleteIssue.reset();
+    setDeleteSession((session) => session + 1);
+    setDeleteOpen(true);
+  };
+
+  const handleDelete = (deletion: IssueDeletion) =>
+    deleteIssue.mutate(deletion, {
+      onSuccess: () => {
+        setDeleteOpen(false);
+        router.back();
+      },
+    });
 
   const detailsState = (content: ReactNode) =>
     details ? (
@@ -225,8 +225,7 @@ export function IssueDetailsScreen() {
               title="Delete"
               variant="danger"
               icon={DELETE_ICON}
-              loading={deleteIssue.isPending}
-              onPress={confirmDelete}
+              onPress={openDelete}
               style={styles.action}
             />
           )}
@@ -241,6 +240,15 @@ export function IssueDetailsScreen() {
           />
         </BaseView>
       )}
+
+      <DeleteIssueModal
+        key={deleteSession}
+        visible={isDeleteOpen}
+        isDeleting={deleteIssue.isPending}
+        error={deleteIssue.error}
+        onCancel={() => setDeleteOpen(false)}
+        onDelete={handleDelete}
+      />
     </BaseScreen>
   );
 }

@@ -1,5 +1,4 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
-import { Alert, type AlertButton } from "react-native";
 
 import type { AuthUser } from "@features/auth";
 
@@ -14,6 +13,9 @@ import { IssueDetailsScreen } from "../issue-details-screen";
 const mockRouter = { back: jest.fn(), push: jest.fn() };
 let mockId = "";
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({ id: mockId }) }));
+jest.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
+}));
 
 const REPORTER: AuthUser = { id: 2, name: "Technician 1", email: "technician1@amps.dev", role: "Technician" };
 let mockUser: AuthUser | null = REPORTER;
@@ -152,12 +154,6 @@ describe("IssueDetailsScreen", () => {
   });
 
   describe("deleting", () => {
-    const pressAlertButton = (text: string) => {
-      jest.spyOn(Alert, "alert").mockImplementationOnce((_title, _message, buttons?: AlertButton[]) => {
-        buttons?.find((button) => button.text === text)?.onPress?.();
-      });
-    };
-
     it.each([
       ["the reporter", REPORTER],
       ["an admin", { ...REPORTER, id: 9, role: "Admin" as const }],
@@ -179,37 +175,58 @@ describe("IssueDetailsScreen", () => {
       expect(screen.queryByRole("button", { name: "Delete" })).not.toBeOnTheScreen();
     });
 
-    it("asks before deleting and goes back once it's deleted", async () => {
+    const openSheet = async () => fireEvent.press(await screen.findByRole("button", { name: "Delete" }));
+    const sheetDelete = () => screen.getAllByRole("button", { name: "Delete" }).at(-1)!;
+    const chooseReason = (name: string) => fireEvent.press(screen.getByRole("menuitem", { name }));
+
+    it("asks for a reason before deleting, and goes back once it's deleted", async () => {
       const remove = jest.fn(async () => undefined);
       await renderScreen(jest.fn(async () => DETAILS), { remove });
-      pressAlertButton("Delete");
+      await openSheet();
 
-      await fireEvent.press(await screen.findByRole("button", { name: "Delete" }));
+      expect(sheetDelete()).toBeDisabled();
 
-      expect(Alert.alert).toHaveBeenCalledWith("Delete this issue?", expect.any(String), expect.any(Array));
+      await chooseReason("Duplicate of another issue");
+      await fireEvent.changeText(screen.getByLabelText("Note (optional)"), "  Same as yesterday's  ");
+      await fireEvent.press(sheetDelete());
+
       await waitFor(() => expect(mockRouter.back).toHaveBeenCalledTimes(1));
-      expect(remove).toHaveBeenCalledWith(ISSUE.id);
+      expect(remove).toHaveBeenCalledWith(ISSUE.id, { reason: "Duplicate", note: "Same as yesterday's" });
+    });
+
+    it("needs a note when the reason is Other", async () => {
+      await renderScreen(jest.fn(async () => DETAILS));
+      await openSheet();
+
+      await chooseReason("Other");
+
+      expect(sheetDelete()).toBeDisabled();
+
+      await fireEvent.changeText(screen.getByLabelText("Note"), "Charger was replaced");
+
+      expect(sheetDelete()).toBeEnabled();
     });
 
     it("keeps the issue when the delete is canceled", async () => {
       const remove = jest.fn(async () => undefined);
       await renderScreen(jest.fn(async () => DETAILS), { remove });
-      pressAlertButton("Cancel");
+      await openSheet();
 
-      await fireEvent.press(await screen.findByRole("button", { name: "Delete" }));
+      await fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
 
       expect(remove).not.toHaveBeenCalled();
       expect(mockRouter.back).not.toHaveBeenCalled();
     });
 
-    it("stays on the issue and says why when the delete fails", async () => {
+    it("stays in the sheet and says why when the delete fails", async () => {
       const remove = jest.fn().mockRejectedValue(new ApiError("forbidden"));
       await renderScreen(jest.fn(async () => DETAILS), { remove });
-      pressAlertButton("Delete");
+      await openSheet();
+      await chooseReason("Test entry");
 
-      await fireEvent.press(await screen.findByRole("button", { name: "Delete" }));
+      await fireEvent.press(sheetDelete());
 
-      await waitFor(() => expect(Alert.alert).toHaveBeenLastCalledWith("Couldn't delete the issue", new ApiError("forbidden").message));
+      expect(await screen.findByText(new ApiError("forbidden").message)).toBeOnTheScreen();
       expect(mockRouter.back).not.toHaveBeenCalled();
     });
   });

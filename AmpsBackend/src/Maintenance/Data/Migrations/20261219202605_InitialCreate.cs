@@ -96,6 +96,8 @@ namespace Maintenance.Data.Migrations
                     resolved_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     deleted_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     deleted_by_id = table.Column<int>(type: "integer", nullable: true),
+                    delete_reason = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: true),
+                    delete_note = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
                     xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false),
                     created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
                     updated_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
@@ -103,6 +105,7 @@ namespace Maintenance.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("pk_issues", x => x.id);
+                    table.CheckConstraint("ck_issues_delete_reason", "(deleted_at IS NULL) = (delete_reason IS NULL)");
                     table.CheckConstraint("ck_issues_deleted", "(deleted_at IS NULL) = (deleted_by_id IS NULL)");
                     table.CheckConstraint("ck_issues_reporter", "source = 'AutoDetected' OR reported_by_id IS NOT NULL");
                     table.CheckConstraint("ck_issues_resolved_at", "(status = 'Resolved') = (resolved_at IS NOT NULL)");

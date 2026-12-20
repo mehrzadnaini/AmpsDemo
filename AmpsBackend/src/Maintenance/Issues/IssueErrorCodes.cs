@@ -9,4 +9,5 @@ public static class IssueErrorCodes
     public const string IssueNotFound = "ISSUE_NOT_FOUND";
     public const string InvalidAssignee = "INVALID_ASSIGNEE";
     public const string DeleteForbidden = "ISSUE_DELETE_FORBIDDEN";
+    public const string DeleteNoteRequired = "DELETE_NOTE_REQUIRED";
 }
