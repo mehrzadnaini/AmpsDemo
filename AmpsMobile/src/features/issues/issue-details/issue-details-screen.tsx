@@ -27,6 +27,7 @@ import { DetailRow } from "./detail-row";
 import { IssueHistory } from "./issue-history";
 
 const BACK_ICON = { ios: "chevron.left", android: "arrow_back" } as const;
+const EDIT_ICON = { ios: "pencil", android: "edit" } as const;
 
 const eventCount = (count: number) =>
   count === 1 ? "1 event" : `${count} events`;
@@ -184,6 +185,25 @@ export function IssueDetailsScreen() {
         </BaseScrollView>
       )}
 
+      {details && (
+        <BaseView
+          row
+          gap="md"
+          padding="lg"
+          background="background"
+          style={[styles.actions, { borderColor: colors.separator }]}
+        >
+          <BaseButton
+            title="Edit"
+            variant="secondary"
+            icon={EDIT_ICON}
+            onPress={() =>
+              router.push({ pathname: "/issues/[id]/edit", params: { id } })
+            }
+            style={styles.action}
+          />
+        </BaseView>
+      )}
     </BaseScreen>
   );
 }
@@ -194,6 +214,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: SEPARATOR_WIDTH,
   },
   headerTitle: {
+    flex: 1,
+  },
+  actions: {
+    borderTopWidth: SEPARATOR_WIDTH,
+  },
+  action: {
     flex: 1,
   },
   centered: {

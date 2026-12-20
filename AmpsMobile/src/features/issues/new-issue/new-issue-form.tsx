@@ -12,13 +12,8 @@ import {
   ISSUE_SOURCE_LABELS,
   type NewIssue,
 } from "../service";
-import {
-  DESCRIPTION_MAX_LENGTH,
-  newIssueSchema,
-  TITLE_MAX_LENGTH,
-  type NewIssueFormInput,
-  type NewIssueFormValues,
-} from "./new-issue-schema";
+import { DESCRIPTION_MAX_LENGTH, TITLE_MAX_LENGTH } from "../issue-form";
+import { newIssueSchema, type NewIssueFormInput, type NewIssueFormValues } from "./new-issue-schema";
 
 const DESCRIPTION_MIN_HEIGHT = 112;
 

@@ -125,4 +125,18 @@ describe("IssueDetailsScreen", () => {
     expect(header).toBeCollapsed();
     expect(screen.queryByLabelText(/^Logged\./)).not.toBeOnTheScreen();
   });
+
+  it("offers Edit only once the details are loaded", async () => {
+    await renderScreen(jest.fn(() => new Promise<IssueDetails>(() => {})), { listed: true });
+
+    expect(screen.queryByRole("button", { name: "Edit" })).not.toBeOnTheScreen();
+  });
+
+  it("opens the edit screen for the issue", async () => {
+    await renderScreen(jest.fn(async () => DETAILS));
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Edit" }));
+
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/issues/[id]/edit", params: { id: ISSUE.id } });
+  });
 });
