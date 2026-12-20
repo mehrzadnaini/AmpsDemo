@@ -74,6 +74,18 @@ export const TYPOGRAPHY = {
 
 export type TypographyVariant = keyof typeof TYPOGRAPHY;
 
+/** Font sizes for BaseText's `size`, each with its line height; they override a variant's size and keep its weight. */
+export const FONT_SIZE = {
+  xs: { fontSize: 12, lineHeight: 16 },
+  sm: { fontSize: 13, lineHeight: 18 },
+  md: { fontSize: 16, lineHeight: 22 },
+  lg: { fontSize: 18, lineHeight: 24 },
+  xl: { fontSize: 24, lineHeight: 30 },
+  xxl: { fontSize: 32, lineHeight: 38 },
+} as const satisfies Record<string, TextStyle>;
+
+export type FontSizeToken = keyof typeof FONT_SIZE;
+
 /** In points. The line that sets a screen's regions apart (toolbar, tab bar); a hairline is too faint for that. */
 export const SEPARATOR_WIDTH = 1;
 

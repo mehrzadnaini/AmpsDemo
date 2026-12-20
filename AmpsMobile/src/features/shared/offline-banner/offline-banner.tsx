@@ -20,7 +20,7 @@ export function OfflineBanner() {
       accessibilityLiveRegion="polite"
       style={[styles.banner, { backgroundColor: colors.danger, paddingBottom: bottom + SPACING.sm }]}
     >
-      <BaseText variant="caption" color="onDanger" style={styles.message}>
+      <BaseText variant="caption" color="onDanger" align="center">
         {OFFLINE_MESSAGE}
       </BaseText>
     </BaseView>
@@ -31,8 +31,5 @@ const styles = StyleSheet.create({
   banner: {
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.sm,
-  },
-  message: {
-    textAlign: "center",
   },
 });

@@ -7,6 +7,7 @@ export * from "./base-list";
 export * from "./base-modal";
 export * from "./base-screen";
 export * from "./base-scroll-view";
+export * from "./base-select";
 export * from "./base-spinner";
 export * from "./base-status-bar";
 export * from "./base-switch";

@@ -81,7 +81,7 @@ export function IssueListScreen() {
             <BaseText
               color="textMuted"
               accessibilityRole="alert"
-              style={styles.message}
+              align="center"
             >
               {list.error.message}
             </BaseText>
@@ -103,7 +103,7 @@ export function IssueListScreen() {
             refreshing={list.isRefreshing}
             onRefresh={list.refresh}
             ListEmptyComponent={
-              <BaseText color="textMuted" style={styles.message}>
+              <BaseText color="textMuted" align="center">
                 {hasFilters
                   ? "No issues match these filters."
                   : "No issues logged yet."}
@@ -155,8 +155,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.lg,
     paddingBottom: SPACING.xl,
-  },
-  message: {
-    textAlign: "center",
   },
 });

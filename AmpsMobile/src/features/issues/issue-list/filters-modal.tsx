@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { StyleSheet } from "react-native";
 
-import { BaseButton, BaseModal } from "@amps-ui";
+import { BaseButton, BaseModal, BaseSelect, BaseView } from "@amps-ui";
 import { CITY_LABELS, type Station } from "@features/stations";
 
 import {
@@ -60,10 +60,26 @@ export function FiltersModal({ visible, filters, stations, onApply, onClose }: F
       <FilterSection title="Severity" options={SEVERITY_OPTIONS} value={draft.severity} onChange={(severity) => update({ severity })} />
       <FilterSection title="Category" options={CATEGORY_OPTIONS} value={draft.category} onChange={(category) => update({ category })} />
       <FilterSection title="Source" options={SOURCE_OPTIONS} value={draft.source} onChange={(source) => update({ source })} />
-      <FilterSection title="City" options={CITY_OPTIONS} value={draft.city} onChange={changeCity} />
-      {stationOptions.length > 0 && (
-        <FilterSection title="Station" options={stationOptions} value={draft.stationId} onChange={(stationId) => update({ stationId })} />
-      )}
+      <BaseView gap="md">
+        <BaseSelect<City>
+          label="City"
+          placeholder="Any city"
+          options={CITY_OPTIONS}
+          value={draft.city}
+          onChange={changeCity}
+          onClear={() => changeCity(undefined)}
+        />
+        {stationOptions.length > 0 && (
+          <BaseSelect
+            label="Station"
+            placeholder="Any station"
+            options={stationOptions}
+            value={draft.stationId}
+            onChange={(stationId) => update({ stationId })}
+            onClear={() => update({ stationId: undefined })}
+          />
+        )}
+      </BaseView>
     </BaseModal>
   );
 }

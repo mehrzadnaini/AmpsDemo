@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react-native";
 
-import { COLORS, TYPOGRAPHY } from "../../../theme";
+import { COLORS, FONT_SIZE, TYPOGRAPHY } from "../../../theme";
 
 import { BaseText } from "../base-text";
 
@@ -53,5 +53,35 @@ describe("BaseText", () => {
     await render(<BaseText style={{ fontSize: 40 }}>Big</BaseText>);
 
     expect(screen.getByText("Big")).toHaveStyle({ fontSize: 40 });
+  });
+
+  it("aligns the text", async () => {
+    await render(<BaseText align="center">Centred</BaseText>);
+
+    expect(screen.getByText("Centred")).toHaveStyle({ textAlign: "center" });
+  });
+
+  it("takes a size from the scale and keeps the variant's weight", async () => {
+    await render(
+      <BaseText variant="subtitle" size="xxl">
+        Map
+      </BaseText>,
+    );
+
+    expect(screen.getByText("Map")).toHaveStyle({
+      fontSize: FONT_SIZE.xxl.fontSize,
+      lineHeight: FONT_SIZE.xxl.lineHeight,
+      fontWeight: TYPOGRAPHY.subtitle.fontWeight,
+    });
+  });
+
+  it("lets a custom style win over align and size", async () => {
+    await render(
+      <BaseText align="center" size="xl" style={{ textAlign: "left", fontSize: 40 }}>
+        Custom
+      </BaseText>,
+    );
+
+    expect(screen.getByText("Custom")).toHaveStyle({ textAlign: "left", fontSize: 40 });
   });
 });

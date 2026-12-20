@@ -22,6 +22,7 @@ async function renderModal(filters: ModalFilters = {}, stations: Station[] = STA
 }
 
 const press = (name: string) => fireEvent.press(screen.getByRole("button", { name }));
+const choose = (name: string) => fireEvent.press(screen.getByRole("menuitem", { name }));
 
 describe("FiltersModal", () => {
   it("offers every status, severity, category and source", async () => {
@@ -76,17 +77,17 @@ describe("FiltersModal", () => {
   it("offers every city and, until one is chosen, every station", async () => {
     await renderModal();
 
-    for (const label of ["Malmö", "Copenhagen", "T-Centralen", "Stureplan", "Oslo S"]) {
-      expect(screen.getByRole("button", { name: label })).toBeOnTheScreen();
+    for (const label of ["Any city", "Malmö", "Copenhagen", "Any station", "T-Centralen", "Stureplan", "Oslo S"]) {
+      expect(screen.getByRole("menuitem", { name: label })).toBeOnTheScreen();
     }
   });
 
   it("narrows the stations to the chosen city and applies both", async () => {
     const { onApply } = await renderModal();
 
-    await press("Oslo");
-    expect(screen.queryByRole("button", { name: "T-Centralen" })).not.toBeOnTheScreen();
-    await press("Oslo S");
+    await choose("Oslo");
+    expect(screen.queryByRole("menuitem", { name: "T-Centralen" })).not.toBeOnTheScreen();
+    await choose("Oslo S");
     await press("Apply");
 
     expect(onApply).toHaveBeenCalledWith({ city: "Oslo", stationId: 9 });
@@ -95,9 +96,9 @@ describe("FiltersModal", () => {
   it("drops a station that isn't in the newly chosen city, and keeps one that is", async () => {
     const { onApply } = await renderModal({ stationId: 3 });
 
-    await press("Stockholm");
-    expect(screen.getByRole("button", { name: "Stureplan" })).toBeSelected();
-    await press("Oslo");
+    await choose("Stockholm");
+    expect(screen.getByRole("combobox", { name: "Station" })).toHaveAccessibilityValue({ text: "Stureplan" });
+    await choose("Oslo");
     await press("Apply");
 
     expect(onApply).toHaveBeenCalledWith({ city: "Oslo", stationId: undefined });
@@ -106,7 +107,17 @@ describe("FiltersModal", () => {
   it("leaves out the station section while there are no stations", async () => {
     await renderModal({}, []);
 
-    expect(screen.queryByRole("radiogroup", { name: "Station" })).not.toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Any city" })).toBeOnTheScreen();
+    expect(screen.queryByRole("combobox", { name: "Station" })).not.toBeOnTheScreen();
+    expect(screen.getByRole("combobox", { name: "City" })).toHaveAccessibilityValue({ text: "Any city" });
+  });
+
+  it("clears the city and station with their Any options", async () => {
+    const { onApply } = await renderModal({ city: "Oslo", stationId: 9 });
+
+    await choose("Any station");
+    await choose("Any city");
+    await press("Apply");
+
+    expect(onApply).toHaveBeenCalledWith({ city: undefined, stationId: undefined });
   });
 });

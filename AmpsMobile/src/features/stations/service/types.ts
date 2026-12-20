@@ -9,6 +9,13 @@ export const CITY_LABELS: Record<City, string> = {
   Copenhagen: "Copenhagen",
 };
 
+export const DEVICE_MODEL_LABELS: Record<DeviceModel, string> = {
+  Luna: "Luna",
+  Dawn: "Dawn",
+  DawnProfessional: "Dawn Professional",
+  Aura2: "Aura 2",
+};
+
 export type Station = {
   id: number;
   code: string;

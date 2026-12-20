@@ -147,8 +147,8 @@ describe("IssueListScreen", () => {
     await screen.findByText("No issues logged yet.");
 
     await fireEvent.press(screen.getByRole("button", { name: "Filters" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Malmö" }));
-    await fireEvent.press(await screen.findByRole("button", { name: "Hyllie" }));
+    await fireEvent.press(screen.getByRole("menuitem", { name: "Malmö" }));
+    await fireEvent.press(await screen.findByRole("menuitem", { name: "Hyllie" }));
     await fireEvent.press(screen.getByRole("button", { name: "Apply" }));
 
     expect(await screen.findByRole("button", { name: "Remove station filter: Hyllie" })).toBeOnTheScreen();

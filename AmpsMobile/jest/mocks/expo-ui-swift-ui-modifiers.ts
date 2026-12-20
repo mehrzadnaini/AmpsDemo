@@ -1,0 +1,12 @@
+export const accessibilityLabel = (label: string) => ({ accessibilityLabel: label });
+export const accessibilityValue = (value: string) => ({ accessibilityValue: value });
+export const disabled = (isDisabled = true) => ({ disabled: isDisabled });
+export const background = () => ({});
+export const font = () => ({});
+export const foregroundStyle = () => ({});
+export const frame = () => ({});
+export const lineLimit = () => ({});
+export const opacity = () => ({});
+export const padding = () => ({});
+export const strokeBorder = (params: { content?: unknown }) => ({ strokeBorder: params.content });
+export const shapes = { roundedRectangle: (params: object) => ({ shape: "roundedRectangle", ...params }) };

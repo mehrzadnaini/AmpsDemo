@@ -20,10 +20,11 @@ The app reads and saves issues through the local API. Both must run together loc
 The role asks for ownership and sound decisions, so the project deliberately goes further than the four CRUD endpoints and a basic app: a feature-based structure on both sides (mobile `src/features/` with each feature owning its service; backend feature folders such as `Issues/` and `Users/`), a mobile design system (amps-ui) wrapping every UI library, a generated API client, tests and lint-enforced conventions, and planned extensions such as authentication.
 
 Rules for doing that well:
-1. **Core first.** The three required features (list/details, filtering, full CRUD) must be complete, polished and tested before any extension starts. An extension never ships half-finished; unfinished ideas go in the README as "Next steps" instead.
+1. **Core first.** The three required features (list/details, filtering, full CRUD) must be complete, polished and tested before any extension starts. An extension never ships half-working: it's either finished, or a placeholder as rule 5 describes.
 2. **Every extension has a reason** that can be stated in one sentence at the demo. Record it in the README's "Decisions & trade-offs".
 3. **"Clone and run" must keep working.** Extensions can't make local setup harder for reviewers (e.g. auth needs seeded demo credentials in the README).
 4. **Track time per area** (core vs. extensions), so the total time reported is honest and explainable.
+5. **Placeholders for discussion are allowed.** This is a demo app for an interview, so planned features may appear in the app, clearly marked "under construction", to discuss at the interview (e.g. the Map tab and the extra New issue methods). A placeholder does nothing and never blocks a core flow.
 
 Prefer clear, explainable designs over cleverness. A reviewer must be able to clone the repo and run both parts by following the README.
 

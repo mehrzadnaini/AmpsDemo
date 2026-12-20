@@ -4,6 +4,7 @@ import { getStationsApi } from "./configure-stations";
 import type { Station } from "./types";
 
 export const STATIONS_QUERY_KEY = ["stations"] as const;
+export const stationDevicesQueryKey = (stationId: number) => [...STATIONS_QUERY_KEY, stationId, "devices"] as const;
 
 export type UseStationsResult = {
   stations: Station[];
