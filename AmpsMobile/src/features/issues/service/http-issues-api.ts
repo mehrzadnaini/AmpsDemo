@@ -77,6 +77,7 @@ function toQuery({ filters, cursor, direction, limit }: IssueListRequest) {
     city: filters.city,
     station_id: filters.stationId,
     device_id: filters.deviceId,
+    scope: filters.scope,
     search: filters.search?.trim() || undefined,
     cursor,
     direction: direction && DIRECTIONS[direction],

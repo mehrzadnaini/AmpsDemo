@@ -65,6 +65,11 @@ describe("matchesFilters", () => {
     expect(matchesFilters(issue, { search: "cable" })).toBeNull();
     expect(matchesFilters(issue, { search: "cable", status: "Resolved" })).toBe(false);
   });
+
+  it("can't decide a scope, but still rejects on the other filters", () => {
+    expect(matchesFilters(issue, { scope: "Reported" })).toBeNull();
+    expect(matchesFilters(issue, { scope: "Assigned", status: "Resolved" })).toBe(false);
+  });
 });
 
 describe("findCachedIssue", () => {

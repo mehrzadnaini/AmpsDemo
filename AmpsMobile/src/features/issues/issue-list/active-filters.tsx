@@ -3,12 +3,13 @@ import { StyleSheet } from "react-native";
 import { BaseChip, BaseList, SPACING } from "@amps-ui";
 import { CITY_LABELS, type Station } from "@features/stations";
 
-import { ISSUE_CATEGORY_LABELS, ISSUE_SEVERITY_LABELS, ISSUE_SOURCE_LABELS, ISSUE_STATUS_LABELS } from "../service";
+import { ISSUE_CATEGORY_LABELS, ISSUE_LIST_SCOPE_LABELS, ISSUE_SEVERITY_LABELS, ISSUE_SOURCE_LABELS, ISSUE_STATUS_LABELS } from "../service";
 import type { ModalFilters } from "./filters-modal";
 
 type FilterKey = keyof ModalFilters;
 
 const FILTERS: { key: FilterKey; name: string; labels: Record<string, string> }[] = [
+  { key: "scope", name: "my issues", labels: ISSUE_LIST_SCOPE_LABELS },
   { key: "status", name: "status", labels: ISSUE_STATUS_LABELS },
   { key: "severity", name: "severity", labels: ISSUE_SEVERITY_LABELS },
   { key: "category", name: "category", labels: ISSUE_CATEGORY_LABELS },

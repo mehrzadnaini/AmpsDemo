@@ -13,7 +13,7 @@ import {
 } from "@amps-ui";
 import { IMAGES } from "@assets";
 
-import { DEMO_CREDENTIALS, useAuth } from "../service";
+import { DEMO_ACCOUNTS, useAuth } from "../service";
 
 export function SignInScreen() {
   const { signIn } = useAuth();
@@ -111,11 +111,16 @@ export function SignInScreen() {
       />
 
       <BaseText variant="caption" color="textMuted">
-        {`Demo account: ${DEMO_CREDENTIALS.email} / ${DEMO_CREDENTIALS.password}`}
+        {DEMO_ACCOUNTS_TEXT}
       </BaseText>
     </BaseScrollView>
   );
 }
+
+const DEMO_ACCOUNTS_TEXT = [
+  "Demo accounts:",
+  ...DEMO_ACCOUNTS.map(({ role, email, password }) => `${role}: ${email} / ${password}`),
+].join("\n");
 
 const styles = StyleSheet.create({
   flex: {

@@ -6,6 +6,7 @@ import { CITY_LABELS, type Station } from "@features/stations";
 
 import {
   ISSUE_CATEGORY_LABELS,
+  ISSUE_LIST_SCOPE_LABELS,
   ISSUE_SEVERITY_LABELS,
   ISSUE_SOURCE_LABELS,
   ISSUE_STATUS_LABELS,
@@ -14,7 +15,7 @@ import {
 } from "../service";
 import { FilterSection, labelOptions } from "./filter-section";
 
-export type ModalFilters = Pick<IssueFilters, "status" | "severity" | "category" | "source" | "city" | "stationId">;
+export type ModalFilters = Pick<IssueFilters, "scope" | "status" | "severity" | "category" | "source" | "city" | "stationId">;
 
 export type FiltersModalProps = {
   visible: boolean;
@@ -24,6 +25,7 @@ export type FiltersModalProps = {
   onClose(): void;
 };
 
+const SCOPE_OPTIONS = labelOptions(ISSUE_LIST_SCOPE_LABELS);
 const STATUS_OPTIONS = labelOptions(ISSUE_STATUS_LABELS);
 const SEVERITY_OPTIONS = labelOptions(ISSUE_SEVERITY_LABELS);
 const CATEGORY_OPTIONS = labelOptions(ISSUE_CATEGORY_LABELS);
@@ -56,6 +58,7 @@ export function FiltersModal({ visible, filters, stations, onApply, onClose }: F
         </>
       }
     >
+      <FilterSection title="My issues" options={SCOPE_OPTIONS} value={draft.scope} onChange={(scope) => update({ scope })} />
       <FilterSection title="Status" options={STATUS_OPTIONS} value={draft.status} onChange={(status) => update({ status })} />
       <FilterSection title="Severity" options={SEVERITY_OPTIONS} value={draft.severity} onChange={(severity) => update({ severity })} />
       <FilterSection title="Category" options={CATEGORY_OPTIONS} value={draft.category} onChange={(category) => update({ category })} />

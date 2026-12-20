@@ -64,7 +64,7 @@ describe("createHttpIssuesApi", () => {
   it("sends filters, cursor and direction with the API's query names", async () => {
     const list = succeeding({ items: [], has_more: false });
     await createHttpIssuesApi({ list: list as never }).list({
-      filters: { status: "Open", category: "Cable", city: "Malmo", stationId: 8, deviceId: 7, search: "  cable  " },
+      filters: { status: "Open", category: "Cable", city: "Malmo", stationId: 8, deviceId: 7, scope: "Assigned", search: "  cable  " },
       cursor: "abc",
       direction: "newer",
       limit: 100,
@@ -77,6 +77,7 @@ describe("createHttpIssuesApi", () => {
         city: "Malmo",
         station_id: 8,
         device_id: 7,
+        scope: "Assigned",
         search: "cable",
         cursor: "abc",
         direction: "Newer",

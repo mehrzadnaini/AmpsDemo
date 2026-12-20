@@ -68,6 +68,8 @@ export type IssueHistoryType = 'Created' | 'Updated' | 'StatusChanged' | 'Assign
 
 export type IssueListDirection = 'Older' | 'Newer';
 
+export type IssueListScope = 'Assigned' | 'Reported';
+
 export type IssuePageResponse = {
     items: Array<IssueResponse>;
     next_cursor?: string | null;
@@ -214,6 +216,7 @@ export type GetApiV1IssuesData = {
         city?: City;
         station_id?: number;
         device_id?: number;
+        scope?: IssueListScope;
         search?: string;
         cursor?: string;
         direction?: IssueListDirection;

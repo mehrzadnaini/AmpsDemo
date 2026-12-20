@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 
 import {
   configureAuth,
-  DEMO_CREDENTIALS,
   type AuthApi,
   type AuthSession,
   type SessionStorage,
@@ -94,11 +93,13 @@ describe("SignInScreen", () => {
     expect(screen.getByLabelText("Email")).toBeEnabled();
   });
 
-  it("shows the demo account", async () => {
+  it("shows the admin and technician demo accounts", async () => {
     await renderSignIn();
 
     expect(
-      screen.getByText(`Demo account: ${DEMO_CREDENTIALS.email} / ${DEMO_CREDENTIALS.password}`),
+      screen.getByText(
+        "Demo accounts:\nAdmin: admin1@amps.dev / admin1\nTechnician: technician1@amps.dev / technician1",
+      ),
     ).toBeOnTheScreen();
   });
 });

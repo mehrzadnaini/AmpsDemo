@@ -2,6 +2,6 @@ namespace Maintenance.Users.Models;
 
 public enum UserRole
 {
-    Technician = 1,
+    Technician = 5,
     Admin = 10,
 }

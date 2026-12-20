@@ -19,7 +19,7 @@ export function prependIssues(data: IssueListData, issues: Issue[]): IssueListDa
   return { ...data, pages: [{ ...first, issues: [...fresh, ...first.issues] }, ...rest] };
 }
 
-/** Null when the list's search can't be checked here: the server also matches the description, which Issue doesn't carry. */
+/** Null when the list's search or scope can't be checked here: the server also matches the description, which Issue doesn't carry. */
 export function matchesFilters(issue: Issue, filters: IssueFilters): boolean | null {
   if (filters.category && issue.category !== filters.category) return false;
   if (filters.severity && issue.severity !== filters.severity) return false;
@@ -28,6 +28,8 @@ export function matchesFilters(issue: Issue, filters: IssueFilters): boolean | n
   if (filters.city && issue.station.city !== filters.city) return false;
   if (filters.stationId !== undefined && issue.station.id !== filters.stationId) return false;
   if (filters.deviceId !== undefined && issue.device.id !== filters.deviceId) return false;
+  // Issue doesn't carry its reporter, and the cache doesn't know who's signed in.
+  if (filters.scope) return null;
   if (filters.search?.trim()) return null;
   return true;
 }

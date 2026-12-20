@@ -106,7 +106,12 @@ public class IssueService : IIssueService
         );
     }
 
-    public async Task<IssuePageResponse> GetIssueListAsync(GetListQueryFilters filters, CancellationToken ct)
+    public async Task<IssuePageResponse> GetIssueListAsync(
+        int userId,
+        UserRole role,
+        GetListQueryFilters filters,
+        CancellationToken ct
+    )
     {
         var direction = filters.Direction ?? IssueListDirection.Older;
         if (direction == IssueListDirection.Newer && filters.Cursor is null)
@@ -118,7 +123,7 @@ public class IssueService : IIssueService
             );
         }
 
-        var query = ApplyFilters(_context.Issues.AsNoTracking(), filters);
+        var query = ApplyFilters(VisibleTo(_context.Issues.AsNoTracking(), userId, role), filters, userId);
         var limit = filters.Limit ?? DefaultPageSize;
 
         // UUIDv7 ids are ordered by creation time, so the id alone is the keyset cursor (index: the primary key).
@@ -150,7 +155,16 @@ public class IssueService : IIssueService
         return new IssuePageResponse(items, NextCursor: items.LastOrDefault()?.Id, HasMore: rows.Count > limit);
     }
 
-    public async Task<IssueDetailsResponse> GetByIdAsync(Guid id, CancellationToken ct)
+    public async Task<IssueDetailsResponse> GetByIdAsync(int userId, UserRole role, Guid id, CancellationToken ct)
+    {
+        if (!await VisibleTo(_context.Issues, userId, role).AnyAsync(i => i.Id == id, ct))
+        {
+            throw new ApiException(StatusCodes.Status404NotFound, IssueErrorCodes.IssueNotFound);
+        }
+        return await LoadDetailsAsync(id, ct);
+    }
+
+    private async Task<IssueDetailsResponse> LoadDetailsAsync(Guid id, CancellationToken ct)
     {
         var issues = _context.Issues.AsNoTracking().Where(i => i.Id == id);
         var issue =
@@ -204,13 +218,14 @@ public class IssueService : IIssueService
 
     public async Task<IssueDetailsResponse> UpdateAsync(
         int userId,
+        UserRole role,
         Guid id,
         UpdateIssueRequest request,
         CancellationToken ct
     )
     {
         Issue issue =
-            await _context.Issues.SingleOrDefaultAsync(i => i.Id == id, ct)
+            await VisibleTo(_context.Issues, userId, role).SingleOrDefaultAsync(i => i.Id == id, ct)
             ?? throw new ApiException(StatusCodes.Status404NotFound, IssueErrorCodes.IssueNotFound);
         // The version the client last saw: saving compares it with the row's, so an edit based on stale data gets a 409.
         _context.Entry(issue).Property(i => i.Version).OriginalValue = request.Version;
@@ -285,7 +300,8 @@ public class IssueService : IIssueService
         issue.ResolutionNote = resolutionNote;
 
         await _context.SaveChangesAsync(ct);
-        return await GetByIdAsync(id, ct);
+        // Not GetByIdAsync: a technician who just assigned the issue to someone else may no longer see it.
+        return await LoadDetailsAsync(id, ct);
     }
 
     public async Task DeleteAsync(
@@ -308,7 +324,7 @@ public class IssueService : IIssueService
         }
 
         Issue issue =
-            await _context.Issues.SingleOrDefaultAsync(i => i.Id == id, ct)
+            await VisibleTo(_context.Issues, userId, role).SingleOrDefaultAsync(i => i.Id == id, ct)
             ?? throw new ApiException(StatusCodes.Status404NotFound, IssueErrorCodes.IssueNotFound);
         // Issues raised by monitoring have no reporter, so only an admin can delete those.
         if (role != UserRole.Admin && issue.ReportedById != userId)
@@ -364,8 +380,21 @@ public class IssueService : IIssueService
             }
         );
 
-    private static IQueryable<Issue> ApplyFilters(IQueryable<Issue> query, GetListQueryFilters filters)
+    // A technician sees only the issues they reported or are assigned to; an admin sees all of them.
+    // Hidden issues answer 404, as if they didn't exist, so their ids reveal nothing.
+    private static IQueryable<Issue> VisibleTo(IQueryable<Issue> issues, int userId, UserRole role) =>
+        role == UserRole.Admin ? issues : issues.Where(i => i.ReportedById == userId || i.AssignedToId == userId);
+
+    private static IQueryable<Issue> ApplyFilters(IQueryable<Issue> query, GetListQueryFilters filters, int userId)
     {
+        if (filters.Scope == IssueListScope.Assigned)
+        {
+            query = query.Where(i => i.AssignedToId == userId);
+        }
+        if (filters.Scope == IssueListScope.Reported)
+        {
+            query = query.Where(i => i.ReportedById == userId);
+        }
         if (filters.Category is { } category)
         {
             query = query.Where(i => i.Category == category);

@@ -13,6 +13,7 @@ public sealed record GetListQueryFilters(
     [EnumDataType(typeof(City))] City? City,
     int? StationId,
     int? DeviceId,
+    [EnumDataType(typeof(IssueListScope))] IssueListScope? Scope,
     [StringLength(100)] string? Search,
     Guid? Cursor,
     [EnumDataType(typeof(IssueListDirection))] IssueListDirection? Direction,

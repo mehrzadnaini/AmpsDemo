@@ -10,6 +10,7 @@ export type IssueCategory =
 export type IssueSource = "Inspection" | "CustomerComplaint" | "AutoDetected" | "PeriodicTest" | "AnnualTest";
 export type IssueStatus = "Open" | "InProgress" | "Resolved" | "Canceled";
 export type IssueSeverity = "Low" | "Medium" | "High" | "Critical";
+export type IssueListScope = "Assigned" | "Reported";
 export type IssueDeleteReason = "InvalidDevice" | "Duplicate" | "WrongRecord" | "FalseAlarm" | "TestEntry" | "Other";
 export type City = "Stockholm" | "Gothenburg" | "Malmo" | "Oslo" | "Copenhagen";
 
@@ -33,6 +34,11 @@ export const ISSUE_SOURCE_LABELS: Record<IssueSource, string> = {
   AutoDetected: "Auto-detected",
   PeriodicTest: "Periodic test",
   AnnualTest: "Annual test",
+};
+
+export const ISSUE_LIST_SCOPE_LABELS: Record<IssueListScope, string> = {
+  Assigned: "Assigned to me",
+  Reported: "Reported by me",
 };
 
 export const ISSUE_DELETE_REASON_LABELS: Record<IssueDeleteReason, string> = {
@@ -117,6 +123,8 @@ export type IssueFilters = {
   city?: City;
   stationId?: number;
   deviceId?: number;
+  /** Relative to the signed-in user; the API reads who that is from the token. */
+  scope?: IssueListScope;
   search?: string;
 };
 

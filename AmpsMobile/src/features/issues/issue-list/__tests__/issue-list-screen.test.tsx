@@ -134,6 +134,21 @@ describe("IssueListScreen", () => {
     );
   });
 
+  it("shows only my issues when a My issues filter is applied, named on its chip", async () => {
+    const api = await renderScreen(async () => ({ issues: [makeIssue("1")], nextCursor: null, hasMore: false }));
+    await screen.findByText("Issue 1");
+
+    await fireEvent.press(screen.getByRole("button", { name: "Filters" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Assigned to me" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Apply" }));
+
+    await waitFor(() =>
+      expect(api.list).toHaveBeenLastCalledWith(expect.objectContaining({ filters: { scope: "Assigned" } })),
+    );
+    expect(screen.getByLabelText("Remove my issues filter: Assigned to me")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Filters, 1 active" })).toBeOnTheScreen();
+  });
+
   it("removes an applied filter from its chip and the list follows", async () => {
     const api = await renderScreen(async () => ({ issues: [], nextCursor: null, hasMore: false }));
     await screen.findByText("No issues logged yet.");

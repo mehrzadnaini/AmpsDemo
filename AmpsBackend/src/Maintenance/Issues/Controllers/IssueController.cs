@@ -29,14 +29,14 @@ public sealed class IssueController(IIssueService service) : ControllerBase
     public async Task<ActionResult<IssuePageResponse>> GetIssues(
         [FromQuery] GetListQueryFilters filters,
         CancellationToken ct
-    ) => await service.GetIssueListAsync(filters, ct);
+    ) => await service.GetIssueListAsync(User.GetUserId(), User.GetUserRole(), filters, ct);
 
     [HttpGet("{id:guid}")]
     [ProducesResponseType<IssueDetailsResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<IssueDetailsResponse>> GetIssue(Guid id, CancellationToken ct) =>
-        await service.GetByIdAsync(id, ct);
+        await service.GetByIdAsync(User.GetUserId(), User.GetUserRole(), id, ct);
 
     [HttpPut("{id:guid}")]
     [ProducesResponseType<IssueDetailsResponse>(StatusCodes.Status200OK)]
@@ -48,7 +48,7 @@ public sealed class IssueController(IIssueService service) : ControllerBase
         Guid id,
         UpdateIssueRequest request,
         CancellationToken ct
-    ) => await service.UpdateAsync(User.GetUserId(), id, request, ct);
+    ) => await service.UpdateAsync(User.GetUserId(), User.GetUserRole(), id, request, ct);
 
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
