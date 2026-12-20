@@ -1,4 +1,5 @@
 using Maintenance.Devices.Models;
+using Maintenance.Issues.Models;
 using Maintenance.Users.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,6 +9,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, TimePro
     : DbContext(options)
 {
     public DbSet<Device> Devices => Set<Device>();
+    public DbSet<Issue> Issues => Set<Issue>();
+    public DbSet<IssueHistory> IssueHistory => Set<IssueHistory>();
     public DbSet<Station> Stations => Set<Station>();
     public DbSet<User> Users => Set<User>();
 
