@@ -9,6 +9,9 @@ import { ApiError } from "@utils";
 import { configureIssues, type Issue, type IssuesApi } from "../../service";
 import { IssueListScreen } from "../issue-list-screen";
 
+const mockRouter = { push: jest.fn() };
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
+
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
 }));
@@ -47,6 +50,15 @@ async function renderScreen(list: IssuesApi["list"]) {
 }
 
 describe("IssueListScreen", () => {
+  it("opens an issue's details from its row", async () => {
+    mockRouter.push.mockClear();
+    await renderScreen(async () => ({ issues: [makeIssue("2", { title: "Cable cut" })], nextCursor: null, hasMore: false }));
+
+    await fireEvent.press(await screen.findByRole("button", { name: /^Cable cut\. / }));
+
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/issues/[id]", params: { id: "2" } });
+  });
+
   it("shows the issues with their station, status and severity", async () => {
     await renderScreen(async () => ({
       issues: [makeIssue("2", { title: "Cable cut", status: "InProgress", severity: "Critical" })],

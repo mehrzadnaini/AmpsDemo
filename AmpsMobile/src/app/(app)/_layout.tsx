@@ -2,7 +2,7 @@ import { TabNavigator, type TabNavigatorTab } from "@amps-ui/navigation";
 
 const TABS: readonly TabNavigatorTab[] = [
   {
-    name: "index",
+    name: "(issues)",
     title: "Issues",
     icon: { ios: "exclamationmark.triangle", android: "warning" },
   },

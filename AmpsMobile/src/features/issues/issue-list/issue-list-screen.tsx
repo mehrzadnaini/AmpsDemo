@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet } from "react-native";
 
@@ -27,6 +28,7 @@ const LOAD_MORE_THRESHOLD = 2;
 
 export function IssueListScreen() {
   const { colors } = useTheme();
+  const router = useRouter();
   const { stations } = useStations();
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<ModalFilters>({});
@@ -96,7 +98,17 @@ export function IssueListScreen() {
             testID="issue-list"
             data={list.issues}
             keyExtractor={(issue) => issue.id}
-            renderItem={({ item }) => <IssueRow issue={item} />}
+            renderItem={({ item }) => (
+              <IssueRow
+                issue={item}
+                onPress={() =>
+                  router.push({
+                    pathname: "/issues/[id]",
+                    params: { id: item.id },
+                  })
+                }
+              />
+            )}
             contentContainerStyle={styles.content}
             onEndReached={list.loadMore}
             onEndReachedThreshold={LOAD_MORE_THRESHOLD}
