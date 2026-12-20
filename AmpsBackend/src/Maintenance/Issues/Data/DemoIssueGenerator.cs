@@ -17,6 +17,15 @@ internal sealed class DemoIssueGenerator(
     private static readonly TimeSpan MaxAge = TimeSpan.FromDays(180);
     private const double DeletedShareOfOpenOrCanceled = 0.04;
 
+    // Not Other: it needs a note.
+    private static readonly IssueDeleteReason[] SeededDeleteReasons =
+    [
+        IssueDeleteReason.Duplicate,
+        IssueDeleteReason.WrongRecord,
+        IssueDeleteReason.FalseAlarm,
+        IssueDeleteReason.TestEntry,
+    ];
+
     private static readonly (IssueSource, int)[] SourceWeights =
     [
         (IssueSource.Inspection, 35),
@@ -115,9 +124,15 @@ internal sealed class DemoIssueGenerator(
         if (finalStatus is IssueStatus.Open or IssueStatus.Canceled && random.NextDouble() < DeletedShareOfOpenOrCanceled)
         {
             var adminId = Pick(adminIds);
-            Record(IssueHistoryType.Deleted, adminId);
+            var reason = Pick(SeededDeleteReasons);
+            Record(
+                IssueHistoryType.Deleted,
+                adminId,
+                changes: [new() { Field = nameof(Issue.DeleteReason), OldValue = null, NewValue = reason.ToString() }]
+            );
             _issue.DeletedAt = _time;
             _issue.DeletedById = adminId;
+            _issue.DeleteReason = reason;
         }
 
         return new SeededIssue(_issue, createdAt, _time);
