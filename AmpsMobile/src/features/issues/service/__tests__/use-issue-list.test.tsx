@@ -1,7 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 
-import { QueryClient } from "@tanstack/react-query";
-
 import { shouldRetry } from "@config";
 import { ApiError } from "@utils";
 
@@ -33,7 +31,8 @@ describe("useIssueList", () => {
       list.mockClear();
       configureIssues({ api: createFakeApi({ list }) });
       // The app's retry rule, without the backoff delay.
-      const queryClient = new QueryClient({ defaultOptions: { queries: { retry: shouldRetry, retryDelay: 0 } } });
+      const queryClient = createTestQueryClient();
+      queryClient.setQueryDefaults(issueKeys.lists(), { retry: shouldRetry, retryDelay: 0 });
       const view = await renderHook(() => useIssueList({}), { wrapper: wrapperFor(queryClient) });
       await waitFor(() => expect(view.result.current.hasMore).toBe(true));
       await act(async () => view.result.current.loadMore());

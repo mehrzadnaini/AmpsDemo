@@ -74,6 +74,86 @@ describe("IssueListScreen", () => {
     ).toBeOnTheScreen();
   });
 
+  it("opens as cards and switches to a table with paired columns: station and category, status and severity, created and updated", async () => {
+    await renderScreen(async () => ({
+      issues: [
+        makeIssue("2", {
+          title: "Cable cut",
+          status: "InProgress",
+          severity: "Critical",
+          createdAt: "2026-12-18T08:00:00Z",
+          updatedAt: "2026-12-20T08:00:00Z",
+        }),
+      ],
+      nextCursor: null,
+      hasMore: false,
+    }));
+    await screen.findByText("Cable cut");
+    expect(screen.getByText("Display mode:", { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.getByLabelText("Display mode")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Cards" })).toBeSelected();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Table" }));
+
+    expect(screen.getByRole("button", { name: "Table" })).toBeSelected();
+    expect(screen.getByRole("header")).toHaveTextContent("TitleStationCategoryStatusSeverityCreatedUpdated");
+    expect(screen.getByText("STO-001")).toBeOnTheScreen();
+    expect(screen.getByText("Connector")).toBeOnTheScreen();
+    expect(screen.getByText("Critical")).toBeOnTheScreen();
+    expect(screen.getByText("In progress")).toBeOnTheScreen();
+    expect(screen.getByText("18 Dec 26")).toBeOnTheScreen();
+    expect(screen.getByText("20 Dec 26")).toBeOnTheScreen();
+  });
+
+  it("starts a fresh list at the top on every switch, without loading the issues again", async () => {
+    const api = await renderScreen(async () => ({ issues: [makeIssue("1")], nextCursor: null, hasMore: false }));
+    await screen.findByText("Issue 1");
+    const cardList = screen.getByTestId("issue-list");
+
+    await fireEvent.press(screen.getByRole("button", { name: "Table" }));
+    const tableList = screen.getByTestId("issue-list");
+    await fireEvent.press(screen.getByRole("button", { name: "Cards" }));
+
+    expect(tableList).not.toBe(cardList);
+    expect(screen.getByTestId("issue-list")).not.toBe(tableList);
+    expect(api.list).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens an issue's details from its table row", async () => {
+    mockRouter.push.mockClear();
+    await renderScreen(async () => ({ issues: [makeIssue("2", { title: "Cable cut" })], nextCursor: null, hasMore: false }));
+    await screen.findByText("Cable cut");
+
+    await fireEvent.press(screen.getByRole("button", { name: "Table" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Cable cut\. / }));
+
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/issues/[id]", params: { id: "2" } });
+  });
+
+  it("keeps the applied filters when switching to the table", async () => {
+    const api = await renderScreen(async () => ({ issues: [makeIssue("1")], nextCursor: null, hasMore: false }));
+    await screen.findByText("Issue 1");
+
+    await fireEvent.press(screen.getByRole("button", { name: "Filters" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Open" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Apply" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Table" }));
+
+    expect(screen.getByRole("button", { name: "Filters, 1 active" })).toBeOnTheScreen();
+    expect(await screen.findByText("Issue 1")).toBeOnTheScreen();
+    expect(api.list).toHaveBeenLastCalledWith(expect.objectContaining({ filters: { status: "Open" } }));
+  });
+
+  it("shows no table header when no issues match", async () => {
+    await renderScreen(async () => ({ issues: [], nextCursor: null, hasMore: false }));
+    await screen.findByText("No issues logged yet.");
+
+    await fireEvent.press(screen.getByRole("button", { name: "Table" }));
+
+    expect(screen.queryByRole("header")).not.toBeOnTheScreen();
+    expect(screen.getByText("No issues logged yet.")).toBeOnTheScreen();
+  });
+
   it("asks for the next page well before the end of the list, and only once at a time", async () => {
     const api = await renderScreen(async ({ cursor }) =>
       cursor

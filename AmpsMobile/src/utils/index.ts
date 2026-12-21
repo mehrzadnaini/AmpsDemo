@@ -1,3 +1,3 @@
 export { ApiError, toApiError, unwrap } from "./api-error";
 export type { ApiErrorKind, ApiResult, FailedApiResult, FieldErrors } from "./api-error";
-export { formatDateTime } from "./format-date";
+export { formatDateTime, formatShortDate } from "./format-date";

@@ -35,4 +35,20 @@ describe("BaseBadge", () => {
     expect(badge).not.toHaveStyle({ backgroundColor: expect.any(String) });
     expect(screen.getByText("Open")).toHaveStyle({ color });
   });
+
+  it("uses a smaller label for the small size", async () => {
+    await render(<BaseBadge label="High" size="sm" />);
+
+    expect(screen.getByText("High")).toHaveStyle({ fontSize: 11 });
+  });
+
+  it("draws a dot badge as a dot in the tone's colour beside the label in the normal text colour, unfilled", async () => {
+    await render(<BaseBadge label="Critical" tone="danger" variant="dot" testID="badge" />);
+
+    const badge = screen.getByTestId("badge");
+    expect(badge).not.toHaveStyle({ backgroundColor: expect.any(String) });
+    expect(badge).not.toHaveStyle({ borderWidth: expect.any(Number) });
+    expect(badge.children[0]).toHaveStyle({ backgroundColor: COLORS.light.onDangerSoft });
+    expect(screen.getByText("Critical")).toHaveStyle({ color: COLORS.light.text });
+  });
 });
