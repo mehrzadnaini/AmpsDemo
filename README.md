@@ -1,14 +1,49 @@
 # Charging Station Maintenance
 
-## End-to-end check (optional)
-With the API, Metro and the app running on an iOS simulator or Android emulator, `cd AmpsMobile && npm run test:e2e` runs the Maestro flows in `AmpsMobile/.maestro/`: list and filters, edit with the discard prompt, the delete reason sheet, and a technician's permissions. They change no data. Needs the [Maestro CLI](https://maestro.dev) (`brew install mobile-dev-inc/tap/maestro`).
+Field technicians log issues they find at EV charging stations from their phone, then track them through to resolution.
 
-## Next steps
-- **Delta sync for the issue list.** Today the app polls: `GET /issues?direction=newer&cursor=<newest id>` picks up newly created issues, and a refetch on focus or pull-to-refresh reloads the loaded pages, so edits and deletes by other users show up on the next refresh. The next step is a `changedSince` cursor on `(updated_at, id)` that returns created and edited issues plus tombstones for deleted ones, with a small overlap window for clock skew; the app merges by id and applies its filters to the changed rows. Real-time push (SignalR) can come after that.
-- **Client-generated issue ids,** so a create that's retried after a dropped connection can't create a duplicate.
-- **Refresh tokens and revocation.** Today one access token lasts a shift (8 hours).
-- **A monitoring endpoint** that lets charger monitoring create `AutoDetected` issues without a signed-in user.
-- **Station-based permissions,** so a technician logs and sees issues only for the stations they work at. Today a technician sees the issues they reported or are assigned to, and needs no link to a station.
-- **Restoring deleted issues** (they're soft-deleted already).
-- **Sort options** for the list. It's sorted newest first today, by id.
-- **Stations and devices endpoints.** The issue list filters by city and station, but the app reads the stations from a mock of the backend's seed data (`AmpsMobile/src/features/stations/service/mock/`), with the ids a fresh database gives them. A `GET /stations` (with their devices) replaces the mock with one line in the app's `_layout.tsx`, and makes the ids right for any database. It's also what a device filter and the New issue form need: the API already filters by `device_id`, but the app has no way to pick a device yet.
+- **AmpsBackend/**: REST API in C# / ASP.NET Core (.NET 10), with PostgreSQL.
+- **AmpsMobile/**: the technician app in React Native / Expo (TypeScript, Expo Router).
+
+**Documentation** (decisions, time spent, database, backend, mobile, tests): see [docs/](docs/0_general.md).
+
+## Requirements
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/): the database and the API
+- [Node.js](https://nodejs.org) 22.13 or newer: the app
+- **iOS:** Xcode 26.4+ with an iOS 16.4+ simulator, and CocoaPods (`brew install cocoapods`)
+- **Android:** Android Studio with an Android 7+ emulator, JDK 17, `JAVA_HOME` and `ANDROID_HOME` set
+- Optional: [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) to run or test the API from source; [Maestro](https://maestro.dev) for end-to-end tests
+
+The app is a development build, not Expo Go. The first `npm run ios` or `npm run android` takes several minutes.
+
+## Run it
+```bash
+# 1. Database and API (http://localhost:8080), with demo data
+docker compose up -d --build
+
+# 2. The app, in a second terminal
+cd AmpsMobile
+npm install
+npm run ios        # or: npm run android (with an emulator running)
+```
+- Swagger UI: http://localhost:8080/api/v1
+- Fresh database: `docker compose down -v`, then `docker compose up -d --build`
+- API from source instead: `docker compose up -d db`, then `cd AmpsBackend && dotnet run --project src/Maintenance --launch-profile http`
+
+## Sign in
+| Role | Email | Password | Can |
+|---|---|---|---|
+| Admin | `admin1@amps.dev` | `admin1` | see, edit and delete every issue |
+| Technician | `technician1@amps.dev` | `technician1` | see every issue; edit the ones they reported or are assigned to; delete the ones they reported |
+
+## How the app finds the API
+- iOS simulator: `http://localhost:8080`, no setup
+- Android emulator: `http://10.0.2.2:8080`, no setup
+- Physical phone: put `EXPO_PUBLIC_API_URL=http://<your LAN IP>:8080` in `AmpsMobile/.env.local`, then restart Metro
+
+## Tests
+```bash
+cd AmpsBackend && dotnet test        # needs Docker running
+cd AmpsMobile && npm test
+cd AmpsMobile && npm run test:e2e    # Maestro, with the API and the app running
+```
