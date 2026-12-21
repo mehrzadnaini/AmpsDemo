@@ -39,7 +39,15 @@ npm run ios        # or: npm run android (with an emulator running)
 ## How the app finds the API
 - iOS simulator: `http://localhost:8080`, no setup
 - Android emulator: `http://10.0.2.2:8080`, no setup
-- Physical phone: put `EXPO_PUBLIC_API_URL=http://<your LAN IP>:8080` in `AmpsMobile/.env.local`, then restart Metro
+- Physical phone on Wi-Fi: put `EXPO_PUBLIC_API_URL=http://<your LAN IP>:8080` in `AmpsMobile/.env.local`, then restart Metro
+- Android phone on a USB cable: forward the ports and point the app at `localhost` (`10.0.2.2` works only in the emulator):
+  ```bash
+  adb reverse tcp:8080 tcp:8080   # the API
+  adb reverse tcp:8081 tcp:8081   # Metro
+  echo 'EXPO_PUBLIC_API_URL=http://localhost:8080' > AmpsMobile/.env.local
+  cd AmpsMobile && npx expo start --clear
+  ```
+  `--clear` is needed because Expo bakes `EXPO_PUBLIC_*` values into the bundle. Run `adb reverse` again after reconnecting the cable.
 
 ## Tests
 ```bash

@@ -94,22 +94,6 @@ export function IssueDetailsScreen() {
           icon={BACK_ICON}
           onPress={() => router.back()}
         />
-
-        {issue && !isNotFound && (
-          <BaseView gap="xs" style={styles.headerTitle}>
-            <BaseText
-              variant="subtitle"
-              accessibilityRole="header"
-              numberOfLines={2}
-            >
-              {issue.title}
-            </BaseText>
-            <BaseView row gap="sm">
-              <StatusBadge status={issue.status} />
-              <SeverityBadge severity={issue.severity} />
-            </BaseView>
-          </BaseView>
-        )}
       </BaseView>
 
       {isNotFound ? (
@@ -141,6 +125,19 @@ export function IssueDetailsScreen() {
         </BaseView>
       ) : (
         <BaseScrollView background="background" padding="lg" gap="xl">
+          <BaseView gap="xs" style={styles.headerTitle}>
+            <BaseText
+              variant="subtitle"
+              accessibilityRole="header"
+              numberOfLines={2}
+            >
+              {issue.title}
+            </BaseText>
+            <BaseView row gap="sm">
+              <StatusBadge status={issue.status} />
+              <SeverityBadge severity={issue.severity} />
+            </BaseView>
+          </BaseView>
           <DetailCard title="Location">
             <DetailRow
               label="Station"
@@ -263,6 +260,8 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     flex: 1,
+    justifyContent: "space-between",
+    flexDirection: "row",
   },
   actions: {
     borderTopWidth: SEPARATOR_WIDTH,

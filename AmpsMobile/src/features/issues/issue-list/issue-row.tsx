@@ -30,7 +30,13 @@ export function IssueRow({ issue, onPress }: IssueRowProps) {
       accessibilityLabel={`${issue.title}. ${station}. ${status}, ${severity} severity. Logged ${createdAt}.`}
       accessibilityHint="Opens the issue details"
     >
-      <BaseView background="surface" padding="md" row gap="sm" style={styles.row}>
+      <BaseView
+        background="surface"
+        padding="md"
+        row
+        gap="sm"
+        style={styles.row}
+      >
         <BaseView gap="xs" style={styles.content}>
           <BaseView row gap="sm" style={styles.heading}>
             <BaseText variant="body" style={styles.title} numberOfLines={2}>
