@@ -332,6 +332,20 @@ public sealed class IssueServiceTests(PostgresFixture database) : IAsyncLifetime
         Assert.Empty(resolved.Items);
     }
 
+    [Theory]
+    [InlineData("50%", "Charging at 50% power", "Charging at 500 kW")]
+    [InlineData("bay_1", "Cable cut at bay_1", "Cable cut at bay 1")]
+    [InlineData(@"C:\logs", @"Log saved to C:\logs", "Log saved to C:logs")]
+    public async Task Search_treats_like_wildcards_as_plain_text(string search, string matching, string notMatching)
+    {
+        var match = await CreateAsync(_technicianId, matching);
+        await CreateAsync(_technicianId, notMatching);
+
+        var page = await ListAsync(_technicianId, Filters(search: search));
+
+        Assert.Equal([match.Id], page.Items.Select(i => i.Id));
+    }
+
     private AppDbContext NewContext() => new(database.Options, _clock);
 
     private async Task<T> WithService<T>(Func<IssueService, Task<T>> act)

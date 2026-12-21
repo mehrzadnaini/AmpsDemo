@@ -397,10 +397,11 @@ public class IssueService : IIssueService
         }
         if (!string.IsNullOrWhiteSpace(filters.Search))
         {
-            var pattern = $"%{filters.Search.Trim()}%";
+            var term = filters.Search.Trim().Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_");
+            var pattern = $"%{term}%";
             query = query.Where(i =>
-                EF.Functions.ILike(i.Title, pattern)
-                || (i.Description != null && EF.Functions.ILike(i.Description, pattern))
+                EF.Functions.ILike(i.Title, pattern, @"\")
+                || (i.Description != null && EF.Functions.ILike(i.Description, pattern, @"\"))
             );
         }
         return query;
