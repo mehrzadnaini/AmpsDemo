@@ -7,6 +7,15 @@ Field technicians log issues they find at EV charging stations from their phone,
 
 **Documentation** (decisions, time spent, database, backend, mobile, tests): see [docs/](docs/0_general.md).
 
+## Screenshots
+| Issue list: cards | Issue list: table | Filters | Issue details |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/images/issue-list-cards.png" width="200" alt="Issue list as cards"> | <img src="docs/images/issue-list-table.png" width="200" alt="Issue list as a table"> | <img src="docs/images/issue-filters.png" width="200" alt="Filters panel"> | <img src="docs/images/issue-details.png" width="200" alt="Issue details"> |
+
+| Edit an issue | New issue | Manual entry | Dark mode |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/images/issue-edit.png" width="200" alt="Edit issue form"> | <img src="docs/images/new-issue.png" width="200" alt="Ways to log a new issue"> | <img src="docs/images/manual-entry.png" width="200" alt="New issue form"> | <img src="docs/images/issue-list-cards-dark.png" width="200" alt="Issue list in dark mode"> |
+
 ## Requirements
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/): the database and the API
 - [Node.js](https://nodejs.org) 22.13 or newer: the app
